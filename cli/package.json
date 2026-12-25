@@ -1,6 +1,6 @@
 {
   "name": "@kerfui/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Adds Kerf UI components to a React or Svelte project: the source is copied in, yours to change.",
   "keywords": [
     "kerf",
