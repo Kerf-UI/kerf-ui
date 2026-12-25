@@ -108,7 +108,7 @@ const localRules = {
 
 export default [
   {
-    ignores: ['dist/**', 'cli/dist/**', '.astro/**', 'node_modules/**', 'public/**', '*.config.{js,mjs,cjs,ts}'],
+    ignores: ['dist/**', '.vercel/**', 'cli/dist/**', '.astro/**', 'node_modules/**', 'public/**', '*.config.{js,mjs,cjs,ts}'],
   },
 
   js.configs.recommended,
