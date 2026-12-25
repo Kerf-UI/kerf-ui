@@ -1,0 +1,108 @@
+---
+title: Cell Wake
+description: A grid that lights up where the pointer passes. The cells cool from red through the ink, so the path hangs in the air for a moment.
+category: effects
+tags: [pointer, loop, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import OutlineReact from './examples/outline.tsx'
+import OutlineSvelte from './examples/outline.svelte'
+import outlineReact from './examples/outline.tsx?raw'
+import outlineSvelte from './examples/outline.svelte?raw'
+import KerfReact from './examples/kerf.tsx'
+import KerfSvelte from './examples/kerf.svelte'
+import kerfReact from './examples/kerf.tsx?raw'
+import kerfSvelte from './examples/kerf.svelte?raw'
+
+<Preview labels={['Behind content', 'Outline', 'Kerf']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={outlineReact} svelteCode={outlineSvelte}>
+    <OutlineReact slot="react" client:visible />
+    <OutlineSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={kerfReact} svelteCode={kerfSvelte}>
+    <KerfReact slot="react" client:visible />
+    <KerfSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size, or let it fill its parent: it is `size-full`. Whatever you pass as children sits on top of the grid; put `pointer-events-none` on it if it should not take the pointer. The background is transparent, so the card or page behind it shows through. `background` paints one of its own.
+
+A fast move is filled in between frames, so the trail never breaks. While the pointer is away the wake traces a slow figure-eight (`idle`). Under reduced motion only the cell under the pointer is lit.
+
+## What is Kerf's
+
+The freshest cells are `--primary`, the one thing that says where the pointer is. They then cool through three tones of the theme ink (`--foreground`, or your `color`), over hairlines in `--border`, and the cells take the theme radius. Switching between light and dark repaints on its own.
+
+`mode="kerf"` draws each lit cell split by a thin diagonal slit, the saw cut of the Kerf mark.
+
+Frames come from one ticker shared by every wake on the page. Each frame visits only the lit cells, the hairlines are painted once, and nothing runs while the grid is off screen.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'idle',
+      type: 'boolean',
+      default: 'true',
+      description: 'Trace a slow figure-eight while the pointer is away.',
+    },
+    {
+      name: 'cell',
+      type: 'number',
+      default: '22',
+      description: 'Side of one cell, in pixels.',
+    },
+    {
+      name: 'fade',
+      type: 'number',
+      default: '0.9',
+      description: 'Seconds a lit cell takes to go dark.',
+    },
+    {
+      name: 'mode',
+      type: '"solid" | "outline" | "kerf"',
+      default: '"solid"',
+      description:
+        'Fill lit cells, draw them as outlines, or fill them split by the Kerf saw cut.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Ink the cells cool down through. Any CSS colour. The freshest cells stay `--primary`.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"transparent"',
+      description: 'Any CSS colour behind the cells.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'Content placed on top of the grid. A snippet in Svelte.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>

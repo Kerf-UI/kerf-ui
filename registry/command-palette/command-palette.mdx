@@ -1,0 +1,92 @@
+---
+title: Command Palette
+description: Everything a keystroke away. A dialog with a search field over a list of links and actions, ranked as you type and driven from the keyboard.
+category: overlays
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ActionsReact from './examples/actions.tsx'
+import ActionsSvelte from './examples/actions.svelte'
+import actionsReact from './examples/actions.tsx?raw'
+import actionsSvelte from './examples/actions.svelte?raw'
+
+<Preview>
+  <Variant reactCode={actionsReact} svelteCode={actionsSvelte}>
+    <ActionsReact slot="react" client:visible />
+    <ActionsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Render it once, near the root of your app, and pass it `items`. An item with an `href` is a real link, so Cmd or Ctrl with a click opens it in a new tab; without one, use its `onSelect` or the palette's. Items that share a `group` sit under one heading until something is typed.
+
+Cmd+K or Ctrl+K opens and closes it. Change the letter with `shortcut`, or pass an empty string and open it yourself with `open` and `onOpenChange` (`bind:open` in Svelte). The search box in the header of this site is this component.
+
+Every word typed has to be found, in the name first, then in the group and the `keywords`. Names that start with it come first, and accents and case do not count. Up and Down move through the rows and wrap around, Page Up and Page Down jump by eight, Enter chooses, Escape closes and gives the focus back.
+
+## Kerf's touch
+
+The panel opens along a slanted cut, the angle of the Kerf mark. A red dot marks the active row: it hops from one to the next, and the name steps aside for it.
+
+## Under the hood
+
+It is a native `<dialog>`, so the focus trap, Escape and the inert page behind come from the browser. Rows are drawn once per set of items; typing only reorders them. The pointer picks a row when it moves, never when the list scrolls under it.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'items',
+      type: 'CommandItem[]',
+      description:
+        'The rows: `label`, and optionally `href`, `group`, `keywords` and `onSelect`.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Opens and closes it from outside. Bindable in Svelte.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: 'Called when it opens or closes, whatever the cause.',
+    },
+    {
+      name: 'onSelect',
+      type: '(item: CommandItem) => void',
+      description:
+        'Called with the chosen item, after the item’s own `onSelect`.',
+    },
+    {
+      name: 'shortcut',
+      type: 'string',
+      default: '"k"',
+      description:
+        'The letter that opens it with Cmd or Ctrl. An empty string turns it off.',
+    },
+    {
+      name: 'placeholder',
+      type: 'string',
+      default: '"Search"',
+      description: 'Prompt in the search field, also its accessible name.',
+    },
+    {
+      name: 'emptyText',
+      type: 'string',
+      default: '"Nothing by that name."',
+      description: 'What is said when nothing matches.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the dialog’s own classes. `className` in React.',
+    },
+  ]}
+/>

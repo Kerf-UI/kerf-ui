@@ -1,0 +1,105 @@
+---
+title: Warp Background
+description: Content in front of a grid tunnel that beams of light fly through. Pure CSS 3D, so it costs no JavaScript, and its colours come from the theme.
+category: effects
+tags: [loop, background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ColorsReact from './examples/colors.tsx'
+import ColorsSvelte from './examples/colors.svelte'
+import colorsReact from './examples/colors.tsx?raw'
+import colorsSvelte from './examples/colors.svelte?raw'
+
+<Preview labels={['Default', 'Custom palette']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={colorsReact} svelteCode={colorsSvelte}>
+    <ColorsReact slot="react" />
+    <ColorsSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap your content: the tunnel fills the wrapper and the content sits in front of it. The wrapper has a border and padding of its own, which you can change with classes. Beams are drawn in the theme's `primary` and `highlight` colours by default; pass `beamColors` for any other palette.
+
+The tunnel and the beams are CSS (3D transforms and keyframes), so nothing runs in JavaScript. With reduced motion the beams are hidden and the grid stays. The layer is hidden from screen readers.
+
+## Kerf's touch
+
+The grid takes the theme's `border` colour and the beams its `primary` and `highlight`, so the tunnel reads in light and dark. Performance: the beams are the only moving layers (`transform` only, promoted with `will-change`), and the tunnel is contained and skipped by the browser while it is off screen (`content-visibility: auto`), so it costs nothing until it is seen.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'perspective',
+      type: 'number',
+      default: '100',
+      description:
+        'Distance of the viewer from the tunnel, in pixels. Lower is more dramatic.',
+    },
+    {
+      name: 'beamsPerSide',
+      type: 'number',
+      default: '3',
+      description: 'Beams on each of the four sides.',
+    },
+    {
+      name: 'beamSize',
+      type: 'number',
+      default: '5',
+      description:
+        'Width of a beam and of a grid square, as a percentage of the side.',
+    },
+    {
+      name: 'beamDelayMin',
+      type: 'number',
+      default: '0',
+      description: 'Shortest wait before a beam first appears, in seconds.',
+    },
+    {
+      name: 'beamDelayMax',
+      type: 'number',
+      default: '3',
+      description: 'Longest wait before a beam first appears, in seconds.',
+    },
+    {
+      name: 'beamDuration',
+      type: 'number',
+      default: '3',
+      description: 'Time a beam takes to cross, in seconds.',
+    },
+    {
+      name: 'gridColor',
+      type: 'string',
+      default: '"var(--border)"',
+      description: 'Colour of the grid lines.',
+    },
+    {
+      name: 'beamColors',
+      type: 'string[]',
+      default: '["var(--primary)", "var(--highlight)"]',
+      description: 'CSS colours the beams are drawn in. Each beam picks one.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the wrapper’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

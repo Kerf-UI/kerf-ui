@@ -1,0 +1,93 @@
+---
+title: Newsprint Screen
+description: 'A photo as a newsprint halftone: ink dots on a rotated screen, with a red spot colour under the warm parts. It redraws when a prop changes.'
+category: shaders
+tags: [canvas, media]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ProofReact from './examples/proof.tsx'
+import ProofSvelte from './examples/proof.svelte'
+import proofReact from './examples/proof.tsx?raw'
+import proofSvelte from './examples/proof.svelte?raw'
+
+<Preview labels={['Proof card']}>
+  <Variant reactCode={proofReact} svelteCode={proofSvelte}>
+    <ProofReact slot="react" client:visible />
+    <ProofSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size; the photo is cropped to cover it. `pitch` is in CSS pixels, so the dots keep their size at any width, and a screenshot from `shader.toDataURL()` shows them at device resolution. It is a still image, so reduced motion changes nothing. It draws the paper colour until the photo has loaded, and falls back to the photo itself when WebGL 2 is not available. Colours take any CSS colour; the defaults are the newsprint inks, not theme tokens.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      default: 'required',
+      description:
+        'The photo. It must be served from the same origin or with CORS headers.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Describes the photo. Gives the surface `role="img"` and an `aria-label`; without it the surface is decorative.',
+    },
+    {
+      name: 'pitch',
+      type: 'number',
+      default: '4',
+      description:
+        'Distance between dots in CSS pixels. About 4 is fine, 17 is a poster.',
+    },
+    {
+      name: 'paper',
+      type: 'string',
+      default: "'#fff5d6'",
+      description: 'The paper.',
+    },
+    {
+      name: 'ink',
+      type: 'string',
+      default: "'#141f29'",
+      description: 'The ink of the dark dots.',
+    },
+    {
+      name: 'red',
+      type: 'string',
+      default: "'#f53d14'",
+      description: 'The red spot colour printed under the warm parts.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description: 'Fraction of the device pixels to render.',
+    },
+    {
+      name: 'onLoad',
+      type: '(shader: ShaderHandle) => void',
+      default: 'undefined',
+      description:
+        'Called once the photo has loaded and the first frame is drawn. `shader.toDataURL()` returns the picture as a PNG data URL.',
+    },
+    {
+      name: 'onError',
+      type: '(reason, detail?) => void',
+      default: 'undefined',
+      description:
+        'Called when WebGL 2 is missing, the shader does not compile, the photo fails to load, or the GPU drops the context.',
+    },
+  ]}
+/>

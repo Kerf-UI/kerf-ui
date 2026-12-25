@@ -1,0 +1,108 @@
+---
+title: Icon Cloud
+description: A sphere of icons or pictures. Drag it, hover to steer it, click an icon to bring it to the front.
+category: data-display
+tags: [hover, click, drag, canvas]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import IconsReact from './examples/icons.tsx'
+import IconsSvelte from './examples/icons.svelte'
+import iconsReact from './examples/icons.tsx?raw'
+import iconsSvelte from './examples/icons.svelte?raw'
+import TintedReact from './examples/tinted.tsx'
+import TintedSvelte from './examples/tinted.svelte'
+import tintedReact from './examples/tinted.tsx?raw'
+import tintedSvelte from './examples/tinted.svelte?raw'
+import ImagesReact from './examples/images.tsx'
+import ImagesSvelte from './examples/images.svelte'
+import imagesReact from './examples/images.tsx?raw'
+import imagesSvelte from './examples/images.svelte?raw'
+
+<Preview labels={['Icons', 'Tinted', 'Pictures']}>
+  <Variant reactCode={iconsReact} svelteCode={iconsSvelte}>
+    <IconsReact slot="react" client:visible />
+    <IconsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={tintedReact} svelteCode={tintedSvelte}>
+    <TintedReact slot="react" client:visible />
+    <TintedSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={imagesReact} svelteCode={imagesSvelte}>
+    <ImagesReact slot="react" client:visible />
+    <ImagesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Each item is a `label` plus either `svg`, inline markup that is drawn in `color` wherever it says `currentColor`, or `src`, the URL of a picture, which is cropped to a circle. Nothing is fetched except the pictures you point to. Without `items`, twenty plain line icons are shown.
+
+Icons are drawn back to front and fade with depth. Hovering steers the sphere toward the pointer, a drag spins it with inertia, and a click turns the clicked icon to the front. The sphere keeps turning on its own until paused with the button (or `showControl={false}`), and it starts paused under reduced motion. It stops drawing while off screen or still, and follows a theme switch on its own.
+
+### Kerf's touch
+
+The icon you click turns to the front on Kerf's overshoot spring (a little past, then home) and wears a red ring: the one place red appears in the cloud. The ring reads `--primary`, so it follows the theme in light and dark. It is not a prop; set the colour with `--primary`.
+
+### Under the hood
+
+- One animation loop is shared by every cloud on the page. It stops when none is visible or moving, and while the tab is hidden.
+- The frame loop allocates nothing: points, projection and depth order live in typed arrays, and the order is kept with an insertion sort, which is close to free because it barely changes from one frame to the next. Projecting 60 icons went from about 1.9 µs and 60 short-lived objects per frame to about 0.2 µs and none.
+- Icons are baked once per picture, size and colour set, into a cache shared by all clouds. A resize or a theme switch reuses what is already baked.
+- The canvas is resized only when its box changes, with the pixel ratio capped at 2. The pointer never reads layout: the canvas box is measured when the pointer arrives and after a scroll.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'items',
+      type: '{ label: string; svg?: string; src?: string }[]',
+      default: 'twenty line icons',
+      description: 'The icons. `label` names each one for screen readers.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description: 'Colour of the SVG icons.',
+    },
+    {
+      name: 'tileColor',
+      type: 'string',
+      default: '"var(--card)"',
+      description: 'Fill of the disc behind each SVG icon.',
+    },
+    {
+      name: 'borderColor',
+      type: 'string',
+      default: '"var(--border)"',
+      description: 'Outline of each disc.',
+    },
+    {
+      name: 'iconSize',
+      type: 'number',
+      description:
+        'Width of one icon in pixels. About 16% of the cloud when left out.',
+    },
+    {
+      name: 'showControl',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows the pause button.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

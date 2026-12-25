@@ -1,0 +1,76 @@
+---
+title: Ripple Image
+description: An image you can drop stones into. Each click sends a ring of water across it, and the pointer leaves a light wake behind.
+category: shaders
+tags: [pointer, click, media, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ClickReact from './examples/click.tsx'
+import ClickSvelte from './examples/click.svelte'
+import clickReact from './examples/click.tsx?raw'
+import clickSvelte from './examples/click.svelte?raw'
+
+<Preview labels={['Click and wake', 'Click only']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={clickReact} svelteCode={clickSvelte}>
+    <ClickReact slot="react" client:visible />
+    <ClickSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size; the image is cropped to cover it. The image must be on the same origin or served with CORS headers. Pressing on it drops a strong ripple. With `trail` the moving pointer also drops soft ones, one every 90 ms or so. Up to sixteen ripples live at once; the oldest is replaced.
+
+The canvas only draws while a ripple is still moving, so a still image costs nothing. Under reduced motion no ripple is made and the image stays as it is. Without WebGL 2 the image is shown as a plain background.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      default: 'required',
+      description: 'Image URL.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Describes the picture. Without it the element is hidden from assistive tech.',
+    },
+    {
+      name: 'amplitude',
+      type: 'number',
+      default: '1',
+      description: 'From 0 to 2: how far the water bends the picture.',
+    },
+    {
+      name: 'trail',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Leave a light wake behind the moving pointer, not only on click.',
+    },
+    {
+      name: 'paper',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'Colour shown while the image loads. Any CSS colour.',
+    },
+  ]}
+/>

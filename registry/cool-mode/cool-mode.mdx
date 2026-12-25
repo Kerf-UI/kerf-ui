@@ -1,0 +1,91 @@
+---
+title: Cool Mode
+description: Wraps any element so that pressing it throws particles. One shared animation loop that stops when no particle is left.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CustomParticleReact from './examples/custom-particle.tsx'
+import CustomParticleSvelte from './examples/custom-particle.svelte'
+import customParticleReact from './examples/custom-particle.tsx?raw'
+import customParticleSvelte from './examples/custom-particle.svelte?raw'
+
+<Preview labels={['Default', 'Custom particle']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={customParticleReact} svelteCode={customParticleSvelte}>
+    <CustomParticleReact slot="react" client:visible />
+    <CustomParticleSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap a button or any other element. Give a button the `kerf-cm-pill` class for the primary pill of the demos, with its springy press. Press and hold to keep throwing; the particles fall under gravity and are removed once they leave the screen. A `particle` that starts with `http` or `/` is shown as a round image, anything else other than `"circle"` is drawn as text, so an emoji works. All wrapped elements share one loop and one fixed layer, both removed when the last particle is gone. Nothing is thrown for visitors who ask for reduced motion.
+
+## Kerf's touch
+
+The pill keeps its springy press and now sets its own type from the theme's sans font. The dots stay in theme tokens, so they read in light and dark.
+
+## Under the hood
+
+One shared loop. Finished round dots go back to a small pool, so holding the button builds SVG nodes once and then reuses them. Particles are removed by swapping, with no per-frame array or closure. The drop line is measured on resize, not read from the layout in the loop, and the fixed layer is `contain: strict`. Nothing runs once the last particle is gone.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'options',
+      type: 'CoolModeOptions',
+      description: 'Look and speed of the particles, with the fields below.',
+    },
+    {
+      name: 'options.particle',
+      type: 'string',
+      default: '"circle"',
+      description:
+        '"circle" for dots in the theme colours, an image URL, or text such as an emoji.',
+    },
+    {
+      name: 'options.size',
+      type: 'number',
+      description:
+        'Particle size in pixels. Random between 15 and 45 when left out.',
+    },
+    {
+      name: 'options.speedHorz',
+      type: 'number',
+      description: 'Sideways speed. Random when left out.',
+    },
+    {
+      name: 'options.speedUp',
+      type: 'number',
+      description: 'Upward speed at launch. Random when left out.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description:
+        'The element that throws the particles. A snippet in Svelte.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

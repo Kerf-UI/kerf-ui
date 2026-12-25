@@ -1,0 +1,117 @@
+---
+title: Subscribe Button
+description: A "Subscribe" pill that stretches into an email field, sends, and folds into a green "You're on the list".
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import FailureReact from './examples/failure.tsx'
+import FailureSvelte from './examples/failure.svelte'
+import WaitlistReact from './examples/waitlist.tsx'
+import WaitlistSvelte from './examples/waitlist.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import failureReact from './examples/failure.tsx?raw'
+import failureSvelte from './examples/failure.svelte?raw'
+import waitlistReact from './examples/waitlist.tsx?raw'
+import waitlistSvelte from './examples/waitlist.svelte?raw'
+
+<Preview labels={['Newsletter', 'Server error', 'Waitlist']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={failureReact} svelteCode={failureSvelte}>
+    <FailureReact slot="react" client:visible />
+    <FailureSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={waitlistReact} svelteCode={waitlistSvelte}>
+    <WaitlistReact slot="react" client:visible />
+    <WaitlistSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Press the pill and it stretches into an email field, the label turning into the placeholder, with the cursor already in it and a round arrow inside the right end. Enter or the arrow sends. The arrow becomes a spinner, then the field collapses into a green pill with a check. Escape, or leaving an empty field, folds it back to the button.
+
+Pass `action`, a function that receives the email and returns a promise: resolve is a success, reject keeps the field open, shakes it in red and shows the error message under it. An address that is empty or malformed never reaches `action`: the field shakes and the line under it says why. It is a real `<form>` with a labelled `type="email"` input, the result is announced to screen readers, and a second send is ignored while one is running.
+
+Without `action` it runs a demo that succeeds after `duration`. The green pill stays until `resetAfter` milliseconds have passed; the default `0` keeps it. Under reduced motion the shake and the springs are dropped and the states change at once. The success green follows `--kerf-success` when it is set.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'action',
+      type: '(email: string) => Promise<unknown>',
+      description:
+        'Runs when a valid address is sent. Resolve is a success, reject is a failure and its message is shown. Without it the button runs a demo.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Subscribe"',
+      description:
+        'The label of the button. It becomes the placeholder of the field.',
+    },
+    {
+      name: 'placeholder',
+      type: 'string',
+      default: 'label',
+      description:
+        'The placeholder of the field, when it should say something else.',
+    },
+    {
+      name: 'successLabel',
+      type: 'string',
+      default: '"You\'re on the list"',
+      description: 'The line in the green pill.',
+    },
+    {
+      name: 'hint',
+      type: 'string',
+      default: '"One email a month. No spam."',
+      description: 'The line under the button at rest.',
+    },
+    {
+      name: 'successHint',
+      type: 'string',
+      default: '"Check your inbox to confirm."',
+      description: 'The line under the green pill.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'The colour of the button and of the arrow. Any CSS colour.',
+    },
+    {
+      name: 'resetAfter',
+      type: 'number',
+      default: '0',
+      description:
+        'Milliseconds before the green pill folds back into the button. 0 keeps it.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '1100',
+      description:
+        'Demo only: how long the fake request takes, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

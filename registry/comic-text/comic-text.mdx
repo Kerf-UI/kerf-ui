@@ -1,0 +1,85 @@
+---
+title: Comic Text
+description: A short word in comic-book lettering, with a halftone fill, a thick outline and a hard shadow. It pops in once.
+category: text
+tags: [css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CustomReact from './examples/custom.tsx'
+import CustomSvelte from './examples/custom.svelte'
+import customReact from './examples/custom.tsx?raw'
+import customSvelte from './examples/custom.svelte?raw'
+
+<Preview labels={['Default', 'Custom colours']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" />
+    <CustomSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Use it for one or two words. The letters are filled with the theme's `--primary`, dotted with `--highlight`, and outlined in `--foreground`, so it is a sticker on a dark theme and on a light one. Pass `fill`, `dots` and `outline` for any other CSS colours.
+
+The font is Bangers when the page loads it, then Impact. Load Bangers yourself for the intended look, for example with `@fontsource/bangers`; the component does not fetch it.
+
+The pop-in is a CSS animation that runs once, with no JavaScript at runtime. For visitors who ask for reduced motion, the word is shown at once.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'fontSize',
+      type: 'number',
+      default: '5',
+      description: 'Font size, in rem. The outline and shadow scale with it.',
+    },
+    {
+      name: 'fill',
+      type: 'string',
+      default: "'var(--primary)'",
+      description: 'Colour of the letters, under the dots.',
+    },
+    {
+      name: 'dots',
+      type: 'string',
+      default: "'var(--highlight)'",
+      description: 'Colour of the halftone dots and of the inner shadow.',
+    },
+    {
+      name: 'outline',
+      type: 'string',
+      default: "'var(--foreground)'",
+      description: 'Colour of the outline and of the hard shadow.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The pop-in uses Kerf's overshoot spring, `cubic-bezier(.3, 1.5, .4, 1)`. The font falls back to the theme's League Spartan (weight 900) before Impact when Bangers is not loaded.
+
+## Under the hood
+
+Only `opacity`, `scale` and `rotate` animate, so the pop runs on the compositor; the two hard shadows are rasterised once with the layer. It runs once and stops.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

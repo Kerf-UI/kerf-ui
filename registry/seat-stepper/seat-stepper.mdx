@@ -1,0 +1,103 @@
+---
+title: Seat Stepper
+description: A quantity stepper whose digits roll like an odometer. Hold a button to repeat, with the price line rolling along.
+category: forms
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Leave `value` out and it keeps its own count, or pass `value` and `onChange` to control it. Every wheel of the odometer is a spring painted straight to the DOM, so a long press can change the target mid-roll without a jump. Hold + or − and it repeats, faster the longer you hold. At a limit the number shakes instead of moving, or flashes the destructive colour under reduced motion.
+
+Tab to − or +; Enter and Space step, and the arrow keys step from either button. The new total is announced politely. While nobody is on it, it adds and removes a few seats by itself, silently and without calling `onChange`; set `autoplay` to `false` in your app. The tick is synthesised on the first step and muted by `<html data-kerf-mute="1">`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Seats"',
+      description: 'What you are counting, in the plural.',
+    },
+    {
+      name: 'value',
+      type: 'number',
+      description:
+        'Controlled value. Leave it out for an uncontrolled stepper.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'number',
+      default: '3',
+      description: 'Starting value when uncontrolled.',
+    },
+    { name: 'min', type: 'number', default: '1', description: 'Lowest value.' },
+    {
+      name: 'max',
+      type: 'number',
+      default: '10',
+      description: 'Highest value.',
+    },
+    {
+      name: 'price',
+      type: 'number',
+      default: '19',
+      description: 'Unit price for the line underneath. 0 hides it.',
+    },
+    {
+      name: 'currency',
+      type: 'string',
+      default: '"€"',
+      description: 'Symbol before prices.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Colour of the + button.',
+    },
+    {
+      name: 'onChange',
+      type: '(value: number) => void',
+      description: 'Called with the new value.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Adds and removes seats, silently, while nobody is using it. Off when `value` is set.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'A tick per step, with a pitch that follows the count, and a dull knock at a limit.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

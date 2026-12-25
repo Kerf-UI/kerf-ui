@@ -1,0 +1,76 @@
+---
+title: Handoff
+description: Work passed from one agent to another. A block slides along the rail to the other side and comes back with the answer, or stops halfway where the rail breaks.
+category: ai
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import StatesReact from './examples/states.tsx'
+import StatesSvelte from './examples/states.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import statesReact from './examples/states.tsx?raw'
+import statesSvelte from './examples/states.svelte?raw'
+
+<Preview labels={['A round trip', 'States']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={statesReact} svelteCode={statesSvelte}>
+    <StatesReact slot="react" client:visible />
+    <StatesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Change the `status` and the block moves: it waits on the left while `queued`, crosses when `active`, comes back when `returned`, and stays stuck in the middle when `failed`. The `result` opens under the task, for an answer as for a reason.
+
+It has no JavaScript of its own, so it can be rendered on the server. Pass `onOpen` from a client component to add a link to the other agent’s thread.
+
+The status is announced to screen readers when it changes. Under reduced motion the block is simply where it should be.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'from',
+      type: 'string',
+      description: 'Required. Who hands the work over.',
+    },
+    {
+      name: 'to',
+      type: 'string',
+      description: 'Required. Who takes it.',
+    },
+    {
+      name: 'task',
+      type: 'string',
+      description: 'Required. What was asked.',
+    },
+    {
+      name: 'status',
+      type: "'queued' | 'active' | 'returned' | 'failed'",
+      description: 'Required. Where the work is.',
+    },
+    {
+      name: 'result',
+      type: 'string',
+      description: 'What came back, or why nothing did.',
+    },
+    {
+      name: 'onOpen',
+      type: '() => void',
+      description:
+        'Shows a link to the other agent’s thread, and is called when it is pressed.',
+    },
+  ]}
+/>

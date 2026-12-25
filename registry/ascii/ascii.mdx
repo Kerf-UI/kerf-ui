@@ -1,0 +1,102 @@
+---
+title: Ascii
+description: Drifting noise, or any image, printed in characters by a fragment shader. The glyphs come from an atlas drawn at runtime and looked up texel by texel.
+category: shaders
+tags: [loop, media, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import NoiseReact from './examples/noise.tsx'
+import NoiseSvelte from './examples/noise.svelte'
+import noiseReact from './examples/noise.tsx?raw'
+import noiseSvelte from './examples/noise.svelte?raw'
+import ImageReact from './examples/image.tsx'
+import ImageSvelte from './examples/image.svelte'
+import imageReact from './examples/image.tsx?raw'
+import imageSvelte from './examples/image.svelte?raw'
+import CustomReact from './examples/custom.tsx'
+import CustomSvelte from './examples/custom.svelte'
+import customReact from './examples/custom.tsx?raw'
+import customSvelte from './examples/custom.svelte?raw'
+
+<Preview labels={['Noise', 'Image', 'Your ramp']}>
+  <Variant reactCode={noiseReact} svelteCode={noiseSvelte}>
+    <NoiseReact slot="react" client:visible />
+    <NoiseSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={imageReact} svelteCode={imageSvelte}>
+    <ImageReact slot="react" client:visible />
+    <ImageSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" client:visible />
+    <CustomSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size; it fills it. Without `src` it prints a field of slowly moving noise. With `src` it prints the image, cropped to cover, and stays still. The image must be on the same origin or served with CORS headers. The characters follow the ramp from empty to dense, one brightness value per cell.
+
+The glyph atlas is redrawn whenever the cell size in device pixels or the ramp changes, so it stays sharp on any screen. Ink and paper take any CSS colour, theme variables included, and follow a theme switch. The noise holds still under reduced motion. Without WebGL 2 the element shows its paper colour, with the image behind it when there is one.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      default: 'undefined',
+      description: 'Image to print. Leave it out for drifting noise.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Describes the picture. Without it the element is hidden from assistive tech.',
+    },
+    {
+      name: 'cell',
+      type: 'number',
+      default: '12',
+      description:
+        'Height of one character cell in CSS pixels. The width is 0.6 of it.',
+    },
+    {
+      name: 'ramp',
+      type: 'string',
+      default: '" .:-=+*#%@"',
+      description: 'Characters from empty to dense.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: 'Drift speed of the noise.',
+    },
+    {
+      name: 'exposure',
+      type: 'number',
+      default: '0',
+      description: 'From -1 to 1: darker or lighter.',
+    },
+    {
+      name: 'ink',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description: 'Colour of the characters. Any CSS colour.',
+    },
+    {
+      name: 'paper',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'Colour behind the characters. Any CSS colour.',
+    },
+  ]}
+/>

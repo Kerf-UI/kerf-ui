@@ -1,0 +1,89 @@
+---
+title: Avatar Circles
+description: A row of overlapping avatars with a "+N" circle. Initials on theme colours when there is no picture.
+category: data-display
+tags: [css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import InitialsReact from './examples/initials.tsx'
+import InitialsSvelte from './examples/initials.svelte'
+import initialsReact from './examples/initials.tsx?raw'
+import initialsSvelte from './examples/initials.svelte?raw'
+import ImagesReact from './examples/images.tsx'
+import ImagesSvelte from './examples/images.svelte'
+import imagesReact from './examples/images.tsx?raw'
+import imagesSvelte from './examples/images.svelte?raw'
+import SizesReact from './examples/sizes.tsx'
+import SizesSvelte from './examples/sizes.svelte'
+import sizesReact from './examples/sizes.tsx?raw'
+import sizesSvelte from './examples/sizes.svelte?raw'
+
+<Preview labels={['Initials', 'Pictures', 'Sizes']}>
+  <Variant reactCode={initialsReact} svelteCode={initialsSvelte}>
+    <InitialsReact slot="react" />
+    <InitialsSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={imagesReact} svelteCode={imagesSvelte}>
+    <ImagesReact slot="react" />
+    <ImagesSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={sizesReact} svelteCode={sizesSvelte}>
+    <SizesReact slot="react" />
+    <SizesSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the people as `avatars`. Each one takes a `name` and, optionally, a `src` picture and an `href`. Without a picture the initials are shown on a theme colour, and neighbours get different colours. With an `href` the avatar is a link, keyboard-reachable with a visible focus ring. `extra` adds a "+N" circle for everyone who does not fit.
+
+Avatars lift on hover with a small overshoot, unless the visitor asks for reduced motion. The component has no client JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'avatars',
+      type: '{ name: string; src?: string; href?: string }[]',
+      description:
+        'The people to show. `name` gives the initials and the accessible name.',
+    },
+    {
+      name: 'extra',
+      type: 'number',
+      default: '0',
+      description: 'How many more people there are. Hidden when 0.',
+    },
+    {
+      name: 'size',
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: 'Diameter of each circle: 32, 40 or 56 pixels.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The circles take warm neutrals from the theme, so a row reads calm in light and dark. Red appears once: the ring of the avatar you point at or focus. The lift uses Kerf's overshoot spring, a linked avatar shrinks a little under a press, and the "+N" circle is set in Red Hat Mono.
+
+_Changed:_ the old `primary`, `highlight` and `soft` tones (red and orange fills) are gone from the default rotation.
+
+## Under the hood
+
+Pure CSS, no client JavaScript. Only `transform` transitions (the ring colour flips without animating), nothing is promoted to its own layer until it is hovered, and pictures are lazy and decoded asynchronously.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

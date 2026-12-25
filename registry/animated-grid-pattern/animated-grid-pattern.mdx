@@ -1,0 +1,105 @@
+---
+title: Animated Grid Pattern
+description: A grid where random squares fade in and out. The fades are Web Animations on opacity, so the browser runs them off the main thread.
+category: effects
+tags: [loop, background]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element. The grid lines and the squares take `fill-*` and `stroke-*` classes, so a theme colour or an opacity is one class away. Fade it out with a CSS mask, as in the example.
+
+Each square fades in over `duration` seconds, stays lit for `repeatDelay`, fades out, then moves to another random cell. Squares start one tenth of a second apart. The grid lines are one SVG pattern, and the fades animate opacity only. They pause while the grid is off screen, and under reduced motion the squares stay still at `maxOpacity`.
+
+## Kerf's touch
+
+One square in the grid is lit in the theme's red, the rest stay in the text colour. Red keeps its single job: the one thing to look at.
+
+## Under the hood
+
+Fades are Web Animations on opacity, run by the compositor. All squares share one keyframe list, built once per options change instead of once per fade. The squares are inserted in one batch, and the animations also pause when the tab is hidden, not only off screen. The grid layer is `contain: paint`, so its repaints never leave the box.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'width',
+      type: 'number',
+      default: '40',
+      description: 'Cell width in pixels.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '40',
+      description: 'Cell height in pixels.',
+    },
+    {
+      name: 'x',
+      type: 'number',
+      default: '-1',
+      description: 'Horizontal offset of the grid.',
+    },
+    {
+      name: 'y',
+      type: 'number',
+      default: '-1',
+      description: 'Vertical offset of the grid.',
+    },
+    {
+      name: 'strokeDasharray',
+      type: 'number',
+      default: '0',
+      description: 'Dash length of the grid lines. 0 for solid lines.',
+    },
+    {
+      name: 'numSquares',
+      type: 'number',
+      default: '50',
+      description: 'How many squares are lit at any time.',
+    },
+    {
+      name: 'maxOpacity',
+      type: 'number',
+      default: '0.5',
+      description: 'Highest opacity a square reaches, from 0 to 1.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '4',
+      description: 'Seconds a square takes to fade in, and again to fade out.',
+    },
+    {
+      name: 'repeatDelay',
+      type: 'number',
+      default: '0.5',
+      description: 'Seconds a square stays lit between the two fades.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

@@ -1,0 +1,74 @@
+---
+title: Word Rotate
+description: A word that swaps for the next one at a steady pace, sliding in from above. The box keeps the width of the longest word, so nothing around it moves.
+category: text
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import InlineReact from './examples/inline.tsx'
+import InlineSvelte from './examples/inline.svelte'
+import inlineReact from './examples/inline.tsx?raw'
+import inlineSvelte from './examples/inline.svelte?raw'
+
+<Preview labels={['Standalone', 'In a sentence']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={inlineReact} svelteCode={inlineSvelte}>
+    <InlineReact slot="react" client:visible />
+    <InlineSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It renders an inline element that inherits the font, size and colour around it, so it fits inside a sentence or stands alone with a few classes. All the words share one grid cell: the box is as wide as the longest word, and the old word leaves downward while the new one comes in from above.
+
+Screen readers get the list of words once, not every change. The rotation stops while the element is off screen and under reduced motion, which leaves the first word in place.
+
+## Kerf's touch
+
+The new word drops in on Kerf's overshoot spring (`cubic-bezier(.3, 1.5, .4, 1)`) and the old one leaves on a quick ease. The old blur is gone: only `transform` and `opacity` move, which keeps every frame on the compositor.
+
+## Under the hood
+
+- One timer and one IntersectionObserver serve every instance; the timer sleeps until the earliest word is due and stops in hidden tabs and for off-screen instances.
+- A step touches at most three elements (the new word, the one leaving and the one that just left); the word list is read once, and again only when `words` changes.
+- Only the two words in motion are promoted to their own layer; idle ones are hidden.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'words',
+      type: 'string[]',
+      description: 'The words to rotate through.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '2500',
+      description: 'Time each word stays, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

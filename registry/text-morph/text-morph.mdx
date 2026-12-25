@@ -1,0 +1,90 @@
+---
+title: Text Morph
+description: When the text changes, the letters old and new share slide to their new place and the others fade in or out.
+category: text
+tags: []
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import StatusReact from './examples/status.tsx'
+import StatusSvelte from './examples/status.svelte'
+import statusReact from './examples/status.tsx?raw'
+import statusSvelte from './examples/status.svelte?raw'
+import ButtonReact from './examples/button.tsx'
+import ButtonSvelte from './examples/button.svelte'
+import buttonReact from './examples/button.tsx?raw'
+import buttonSvelte from './examples/button.svelte?raw'
+import InputReact from './examples/input.tsx'
+import InputSvelte from './examples/input.svelte'
+import inputReact from './examples/input.tsx?raw'
+import inputSvelte from './examples/input.svelte?raw'
+
+<Preview labels={['Status', 'Button', 'Input']}>
+  <Variant reactCode={statusReact} svelteCode={statusSvelte}>
+    <StatusReact slot="react" client:visible />
+    <StatusSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={buttonReact} svelteCode={buttonSvelte}>
+    <ButtonReact slot="react" client:visible />
+    <ButtonSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={inputReact} svelteCode={inputSvelte}>
+    <InputReact slot="react" client:visible />
+    <InputSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the text as the content and change it whenever you like. Every letter that exists in both the old and the new text travels to its new place; the letters that don't fade out where they were, and the new ones fade in. A letter matches the same letter (in any case) in the same order of appearance, so "Follow" → "Following" keeps its six letters in place and only adds three.
+
+In Svelte, `children` is for snippets and can't be a plain string, so the text goes in the `text` prop.
+
+Letters travel on a spring that settles within `duration`, and a change that arrives mid-move continues from where the letters are. The text sits on one line (spaces are kept, nothing wraps), so give it room. Until the script has run, the real text is shown as is; afterwards screen readers read it from a hidden copy, never letter by letter. Under reduced motion the text changes at once.
+
+## Kerf's touch
+
+The letters travel on a damped spring tuned to Kerf's overshoot, and inherit the colour and font of their parent, so the text follows the theme.
+
+## Under the hood
+
+Moves are Web Animations on transform and opacity, so they run on the compositor. The spring easing is computed once per duration and shared, and the first measurement pass reads layout for all letters before any write.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'string',
+      description:
+        'The text to show. Named `text` in Svelte, where `children` is for snippets.',
+    },
+    {
+      name: 'as',
+      type: '"p" | "span" | "div" | "h1" … "h6" | "li"',
+      default: '"p"',
+      description:
+        'The element to render. Use `"span"` inside a button or a line of text.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '550',
+      description: 'Time the letters take to settle, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Motion Primitives](https://motion-primitives.com) (MIT). Inspired by the Family iOS app.

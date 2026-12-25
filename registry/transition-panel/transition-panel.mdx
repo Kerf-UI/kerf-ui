@@ -1,0 +1,100 @@
+---
+title: Transition Panel
+description: Panels that swap with a slide, a blur or a zoom when the active index changes, while the container grows or shrinks to the panel on show.
+category: layout
+tags: []
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import SlideReact from './examples/slide.tsx'
+import SlideSvelte from './examples/slide.svelte'
+import slideReactCode from './examples/slide.tsx?raw'
+import slideSvelteCode from './examples/slide.svelte?raw'
+import SlideUpReact from './examples/slide-up.tsx'
+import SlideUpSvelte from './examples/slide-up.svelte'
+import slideupReactCode from './examples/slide-up.tsx?raw'
+import slideupSvelteCode from './examples/slide-up.svelte?raw'
+import FadeBlurReact from './examples/fade-blur.tsx'
+import FadeBlurSvelte from './examples/fade-blur.svelte'
+import fadeblurReactCode from './examples/fade-blur.tsx?raw'
+import fadeblurSvelteCode from './examples/fade-blur.svelte?raw'
+import ScaleReact from './examples/scale.tsx'
+import ScaleSvelte from './examples/scale.svelte'
+import scaleReactCode from './examples/scale.tsx?raw'
+import scaleSvelteCode from './examples/scale.svelte?raw'
+
+<Preview labels={['Slide', 'Slide up', 'Fade blur', 'Scale']}>
+  <Variant reactCode={slideReactCode} svelteCode={slideSvelteCode}>
+    <SlideReact slot="react" client:visible />
+    <SlideSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={slideupReactCode} svelteCode={slideupSvelteCode}>
+    <SlideUpReact slot="react" client:visible />
+    <SlideUpSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={fadeblurReactCode} svelteCode={fadeblurSvelteCode}>
+    <FadeBlurReact slot="react" client:visible />
+    <FadeBlurSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={scaleReactCode} svelteCode={scaleSvelteCode}>
+    <ScaleReact slot="react" client:visible />
+    <ScaleSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it one child per panel (React) or one snippet per panel (Svelte, `panels`) and set `activeIndex`. The component holds no selection state of its own: drive it from tabs, a stepper or anything else. The examples use a plain tab list.
+
+Every panel stays mounted, so state inside a panel survives a swap, and only the active one is visible and focusable. The container's height animates between panels of different heights.
+
+Moving to a higher index plays the transition forward, to a lower one plays it back. Visitors who ask for reduced motion get an instant swap.
+
+## Kerf's touch
+
+Spring-eased height and entering panel, kept as restyled. Consistency only.
+
+## Under the hood
+
+The window's `prefers-reduced-motion` query is shared across swaps, and `will-change` is set on the two panels only for the length of a swap, then released, so no layer lingers at rest. Height is the one layout-bound animation, and it runs on the Web Animations API.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'activeIndex',
+      type: 'number',
+      description: 'Index of the panel to show.',
+    },
+    {
+      name: 'preset',
+      type: "'slide' | 'slide-up' | 'fade-blur' | 'scale'",
+      default: "'slide'",
+      description: 'How panels swap.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '520',
+      description: 'Length of the swap, in milliseconds. `0` swaps instantly.',
+    },
+    {
+      name: 'panels',
+      type: 'Snippet[]',
+      description:
+        'Svelte only: one snippet per panel. In React, pass the panels as children.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>

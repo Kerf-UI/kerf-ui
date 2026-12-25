@@ -1,0 +1,74 @@
+---
+title: Noise Texture
+description: Film grain behind your content, made by an SVG filter. No image to download and no JavaScript.
+category: patterns
+tags: [background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element. The grain is grey and its strength comes from `opacity-*` classes, with a stronger default in dark themes. Fade it out with a CSS mask, as in the example.
+
+It is a single SVG filter, so there is no image to download and no script, and it ignores pointer events so it never gets in the way of clicks.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'frequency',
+      type: 'number',
+      default: '0.4',
+      description:
+        'Base frequency of the noise. Higher values give finer grain.',
+    },
+    {
+      name: 'octaves',
+      type: 'number',
+      default: '6',
+      description:
+        'Octaves of the noise. More octaves add detail at smaller scales.',
+    },
+    {
+      name: 'slope',
+      type: 'number',
+      default: '0.15',
+      description:
+        'Contrast of the noise, as the slope applied to each channel.',
+    },
+    {
+      name: 'noiseOpacity',
+      type: 'number',
+      default: '0.6',
+      description: 'Opacity of the noise layer.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The grain stays neutral grey so it reads on both Prisme and Aube, with a stronger default in dark. It is hidden from screen readers (`aria-hidden`) and is also `contain: paint`, so the browser repaints only this layer and never lets it spill over its neighbours. Grain is the costliest part of any pattern: each octave adds a pass, so `octaves={3}` or `4` is a lighter option when the area is large.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

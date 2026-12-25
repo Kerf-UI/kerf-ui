@@ -1,0 +1,87 @@
+---
+title: Curl Smoke
+description: Plumes of smoke rising and curling through a divergence-free noise field. The pointer stirs an eddy. A fragment shader at half resolution.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import PlumesReact from './examples/plumes.tsx'
+import PlumesSvelte from './examples/plumes.svelte'
+import plumesReact from './examples/plumes.tsx?raw'
+import plumesSvelte from './examples/plumes.svelte?raw'
+
+<Preview labels={['Two plumes', 'Four plumes']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={plumesReact} svelteCode={plumesSvelte}>
+    <PlumesReact slot="react" client:visible />
+    <PlumesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the canvas, so it works as a hero background. The smoke is the foreground colour on the background colour. Raise `swirl` for tighter curls, or add plumes to fill a wide area. Colours take any CSS colour, theme variables included, and follow a theme switch. It pauses off screen and holds one frame under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'plumes',
+      type: 'number',
+      default: '2',
+      description: 'How many columns of smoke, from 1 to 4.',
+    },
+    {
+      name: 'swirl',
+      type: 'number',
+      default: '1',
+      description: 'Strength of the curling.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is the intended pace.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Foreground colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description:
+        'Background colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '0.5',
+      description:
+        'Fraction of the device pixels to render. Smoke is soft, so 0.5 looks the same as 1 for a quarter of the work.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'Stirs an eddy around the pointer.',
+    },
+  ]}
+/>

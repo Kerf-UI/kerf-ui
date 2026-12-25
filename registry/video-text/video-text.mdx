@@ -1,0 +1,80 @@
+---
+title: Video Text
+description: A video, or a drifting gradient, seen through the letters of a word. The text is cut in your own font and fills its box.
+category: text
+tags: [loop, media, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import GradientReact from './examples/gradient.tsx'
+import GradientSvelte from './examples/gradient.svelte'
+import gradientReact from './examples/gradient.tsx?raw'
+import gradientSvelte from './examples/gradient.svelte?raw'
+
+<Preview labels={['Video', 'Gradient']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={gradientReact} svelteCode={gradientSvelte}>
+    <GradientReact slot="react" client:visible />
+    <GradientSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a box with a height (`h-full` in a sized parent, or `h-48`) and put the word inside. The word is drawn on a canvas in the font, weight, letter spacing and `uppercase`/`lowercase` of the element itself, then scaled to fill the box, so a class such as `font-serif` or `tracking-wide` just works and no font size is needed. One line only: a box that is wide and short suits a short word.
+
+`src` takes one URL or several (WebM and MP4, say). The video is muted, loops, and plays only while it is on screen; for visitors who ask for reduced motion it stays on its `poster`. Without `src`, a gradient of the theme's `--primary` and `--highlight` drifts behind the letters and follows a theme switch.
+
+The words stay real text for screen readers and search engines. Keep the file small: a few seconds, around 960 pixels wide, no audio.
+
+## Kerf's touch
+
+The stand-in gradient is the theme's own: Kerf red into the highlight and back, so it follows light, dark and any theme switch. The mask fades in once the letters are cut, so the plain video never flashes.
+
+## Under the hood
+
+- The gradient drift is a `transform` on a two-tile layer (it used to animate `background-position`, which repaints every frame), so it runs on the compositor.
+- The drift and the video are paused while the box is off screen or the tab is hidden (`IntersectionObserver` + `visibilitychange`); reduced motion keeps a still frame.
+- The mask is redrawn only when its inputs change (size, text, font, spacing, pixel ratio); a resize that does not change them costs no canvas work and no new data URL. Canvas density is capped at 2×.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string | string[]',
+      description:
+        'One or more video URLs. A theme gradient is shown when left out.',
+    },
+    {
+      name: 'poster',
+      type: 'string',
+      description:
+        'Image shown until the video plays, and kept under reduced motion.',
+    },
+    {
+      name: 'children',
+      type: 'string',
+      description: 'The text the video is seen through.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes (`font-sans font-black tracking-tighter uppercase`). `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

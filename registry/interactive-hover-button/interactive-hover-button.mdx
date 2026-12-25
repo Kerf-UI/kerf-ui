@@ -1,0 +1,49 @@
+---
+title: Interactive Hover Button
+description: A neutral pill whose dot floods it with the primary colour on hover while the label slides out and an arrow slides in. Pure CSS.
+category: actions
+tags: [hover, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a `<button>`: every button attribute and event works. On hover (or keyboard focus) a circle opens from the primary-coloured dot and fills the pill, the label slides away and a copy of it, with an arrow, slides in on the primary-foreground colour, all on springs. It is only CSS transitions, so it needs no JavaScript. The copy is hidden from screen readers.
+
+## Kerf's touch
+
+Same spring and press scale as Deploy Button; red appears only on the dot and on the flood, the one thing that means hover.
+
+## Under the hood
+
+The flood was a `clip-path` transition, which repaints. It is now a circle that scales with `transform`, sized from the button's width so a long label is always fully covered (it used to stop at 180px). Nothing runs in JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

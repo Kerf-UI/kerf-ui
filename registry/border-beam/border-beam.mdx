@@ -1,0 +1,132 @@
+---
+title: Border Beam
+description: A light that travels around the border of a card or a button. Pure CSS, in your theme colours.
+category: surfaces
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import SignInReact from './examples/sign-in.tsx'
+import SignInSvelte from './examples/sign-in.svelte'
+import signinReact from './examples/sign-in.tsx?raw'
+import signinSvelte from './examples/sign-in.svelte?raw'
+import TwoBeamsReact from './examples/two-beams.tsx'
+import TwoBeamsSvelte from './examples/two-beams.svelte'
+import twobeamsReact from './examples/two-beams.tsx?raw'
+import twobeamsSvelte from './examples/two-beams.svelte?raw'
+import ReverseReact from './examples/reverse.tsx'
+import ReverseSvelte from './examples/reverse.svelte'
+import reverseReact from './examples/reverse.tsx?raw'
+import reverseSvelte from './examples/reverse.svelte?raw'
+import ButtonReact from './examples/button.tsx'
+import ButtonSvelte from './examples/button.svelte'
+import buttonReact from './examples/button.tsx?raw'
+import buttonSvelte from './examples/button.svelte?raw'
+
+<Preview labels={['Sign-in', 'Two beams', 'Reverse', 'Button']}>
+  <Variant reactCode={signinReact} svelteCode={signinSvelte}>
+    <SignInReact slot="react" />
+    <SignInSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={twobeamsReact} svelteCode={twobeamsSvelte}>
+    <TwoBeamsReact slot="react" />
+    <TwoBeamsSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={reverseReact} svelteCode={reverseSvelte}>
+    <ReverseReact slot="react" />
+    <ReverseSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={buttonReact} svelteCode={buttonSvelte}>
+    <ButtonReact slot="react" />
+    <ButtonSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside an element with `position: relative` and a border radius. The beam follows the border with CSS `offset-path`, at a constant speed whatever the shape of the box. It follows `--radius` by default; pass `radius` when the parent is rounded differently, as in the button. Colours default to `--primary` and `--highlight`. Use `colorFrom="transparent"` for a soft beam that fades at both ends, and stack several with `delay` or `reverse`.
+
+There is no JavaScript at runtime. The beam is hidden for visitors who ask for reduced motion.
+
+## Kerf's touch
+
+The tail of the beam fades in two steps, so it reads as a comet rather than a ramp. The colours stay the theme's.
+
+The beam has its own layer (`will-change: offset-distance`), so the lap does not repaint the card. Props and markup are unchanged.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'size',
+      type: 'number',
+      default: '80',
+      description: 'Length of the beam along the border, in pixels.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '6',
+      description: 'Seconds for one lap.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description:
+        'Seconds to start ahead of the others: the beam begins that far into its lap.',
+    },
+    {
+      name: 'colorFrom',
+      type: 'string',
+      default: 'var(--primary)',
+      description: 'Colour of the head of the beam. Any CSS colour.',
+    },
+    {
+      name: 'colorTo',
+      type: 'string',
+      default: 'var(--highlight)',
+      description: 'Colour of the body. The tail always fades to transparent.',
+    },
+    {
+      name: 'reverse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Go around the other way.',
+    },
+    {
+      name: 'initialOffset',
+      type: 'number',
+      default: '0',
+      description:
+        'Where the beam starts, from 0 to 100, as a percentage of the border.',
+    },
+    {
+      name: 'borderWidth',
+      type: 'number',
+      default: '1',
+      description: 'Width of the lit border, in pixels.',
+    },
+    {
+      name: 'radius',
+      type: 'number | string',
+      default: 'var(--radius)',
+      description:
+        'Corner radius of the parent, as pixels or any CSS length. The beam turns corners along this curve.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

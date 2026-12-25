@@ -1,0 +1,108 @@
+---
+title: Code Comparison
+description: Two versions of a file side by side, highlighted with shiki in the colours of your theme. Mark added, removed and focused lines with a comment.
+category: data-display
+dependencies: [tailwind-variants, shiki]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DiffReact from './examples/diff.tsx'
+import DiffSvelte from './examples/diff.svelte'
+import diffReact from './examples/diff.tsx?raw'
+import diffSvelte from './examples/diff.svelte?raw'
+import FocusReact from './examples/focus.tsx'
+import FocusSvelte from './examples/focus.svelte'
+import focusReact from './examples/focus.tsx?raw'
+import focusSvelte from './examples/focus.svelte?raw'
+
+<Preview labels={['Added and removed', 'Focus and highlight']}>
+  <Variant reactCode={diffReact} svelteCode={diffSvelte}>
+    <DiffReact slot="react" client:visible />
+    <DiffSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={focusReact} svelteCode={focusSvelte}>
+    <FocusReact slot="react" client:visible />
+    <FocusSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the two sources as strings and the shiki language name. The code is shown as plain text at first and highlighted a moment later: shiki and the grammar are loaded on demand, with its JavaScript regex engine, so nothing is fetched until the component mounts.
+
+Tokens are coloured by shiki's css-variables theme, mapped to the Kerf tokens (`primary` for keywords, `highlight` for strings, `destructive` for constants, `muted-foreground` for comments). A theme switch repaints at once, with no second highlighting pass.
+
+End a line with a notation comment to call it out. The comment is removed from the output.
+
+| Comment                | Effect                                                    |
+| ---------------------- | --------------------------------------------------------- |
+| `// [!code ++]`        | Added line: tinted with `primary` and a plus sign.        |
+| `// [!code --]`        | Removed line: tinted with `destructive` and a minus sign. |
+| `// [!code highlight]` | Highlighted line, in `highlightColor`.                    |
+| `// [!code focus]`     | Focused line. The others dim until you hover the pane.    |
+
+Notation also works with `#`, `/* */` and `<!-- -->` comments, and a line can carry several.
+
+## Kerf's touch
+
+Spring-eased focus: lines outside the `focus` marks fade to 35% and come back on hover with Kerf's overshoot spring. Keywords and additions use Kerf red, the rest comes from theme tokens.
+
+## Under the hood
+
+Shiki loads once for the page, and each snippet is highlighted once: results are cached by language and source, so two instances (or a remount) of the same code cost nothing. Dimming is opacity only (the former 0.6px blur on every dimmed line is gone, it forced a compositing layer per line), and the component is painted inside its own box (`contain: paint`).
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'beforeCode',
+      type: 'string',
+      description: 'Source of the left pane.',
+    },
+    {
+      name: 'afterCode',
+      type: 'string',
+      description: 'Source of the right pane.',
+    },
+    {
+      name: 'language',
+      type: 'string',
+      description:
+        'A shiki language name. Unknown ones are shown as plain text.',
+    },
+    {
+      name: 'filename',
+      type: 'string',
+      description: 'File name shown in both headers.',
+    },
+    {
+      name: 'beforeLabel',
+      type: 'string',
+      default: "'Before'",
+      description: 'Label on the right of the left header.',
+    },
+    {
+      name: 'afterLabel',
+      type: 'string',
+      default: "'After'",
+      description: 'Label on the right of the right header.',
+    },
+    {
+      name: 'highlightColor',
+      type: 'string',
+      default: "'var(--highlight)'",
+      description: 'Colour of the `highlight` lines. Any CSS colour.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

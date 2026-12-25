@@ -1,0 +1,100 @@
+---
+title: Shader Avatar
+description: An avatar orb of slowly swirling, muted gradient seeded from a name, with initials on top. The swirl speeds up on hover.
+category: shaders
+tags: [hover, loop, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import TeamReact from './examples/team.tsx'
+import TeamSvelte from './examples/team.svelte'
+import teamReact from './examples/team.tsx?raw'
+import teamSvelte from './examples/team.svelte?raw'
+import KerfReact from './examples/kerf.tsx'
+import KerfSvelte from './examples/kerf.svelte'
+import kerfReact from './examples/kerf.tsx?raw'
+import kerfSvelte from './examples/kerf.svelte?raw'
+
+<Preview labels={['With caption', 'Team', 'Kerf palette']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={teamReact} svelteCode={teamSvelte}>
+    <TeamReact slot="react" client:visible />
+    <TeamSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={kerfReact} svelteCode={kerfSvelte}>
+    <KerfReact slot="react" client:visible />
+    <KerfSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass a name. The three colours and the initials come from it, so the same person always gets the same orb; use `seed` to pick the colours some other way. The swirl pauses off screen and holds still under reduced motion; without WebGL 2 the orb falls back to a CSS radial gradient of the same colours.
+
+### What is Kerf's
+
+`palette="kerf"` paints the orb in the theme's own colours instead of a seeded hue: the red, a shade of it, and the warm grey. It reads them from the theme, so it follows the light and dark switch, and everyone gets the same orb. The orb also grows on Kerf's overshoot spring when you hover it.
+
+### Cost
+
+Every orb draws on the one WebGL context the [Shader](/components/shader) engine shares, and pauses off screen. The orb skips the pixels outside its circle and renders at about 1.5 samples per CSS pixel on a dense screen.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'name',
+      type: 'string',
+      default: '"Your Name"',
+      description: 'Shown as initials on the orb and as the caption.',
+    },
+    {
+      name: 'role',
+      type: 'string',
+      default: '"Product designer, Lisbon"',
+      description: 'Line under the name. Empty hides it.',
+    },
+    {
+      name: 'seed',
+      type: 'string',
+      description: 'Seeds the colours. Defaults to the name.',
+    },
+    {
+      name: 'palette',
+      type: '"seed" | "kerf"',
+      default: '"seed"',
+      description:
+        'Muted colours drawn from the seed, or Kerf’s red and warm greys from the theme.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '112',
+      description: 'Diameter of the orb, in px.',
+    },
+    {
+      name: 'caption',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the name and role under the orb.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>

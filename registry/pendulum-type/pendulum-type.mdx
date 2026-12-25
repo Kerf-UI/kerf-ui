@@ -1,0 +1,107 @@
+---
+title: Pendulum Type
+description: A headline whose letters hang from threads like pendulums, set swinging by a gust every few seconds or by the pointer brushing past.
+category: text
+tags: [pointer, hover, loop]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import WithoutThreadsReact from './examples/without-threads.tsx'
+import WithoutThreadsSvelte from './examples/without-threads.svelte'
+import withoutThreadsReact from './examples/without-threads.tsx?raw'
+import withoutThreadsSvelte from './examples/without-threads.svelte?raw'
+
+<Preview labels={['Default', 'Without threads']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={withoutThreadsReact} svelteCode={withoutThreadsSvelte}>
+    <WithoutThreadsReact slot="react" client:visible />
+    <WithoutThreadsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+A gust runs through the letters from left to right every `interval` seconds, each letter a little later than the last, and they swing out of phase before settling. Brush the pointer across a letter and it nudges its neighbours too (not on touch). Set `threads={false}` to keep the swing without the strings. Animation pauses off screen and in a hidden tab; under reduced motion the letters hang still.
+
+### Kerf's touch
+
+The rail and the threads are drawn as Kerf hairlines in the theme's muted ink, and the pin of the letter a gust starts from (or that your pointer just brushed) turns `--primary` red, then cools back over a second. Letters swing on Kerf's springs: a few clear swings with one visible overshoot, then rest. Threads follow the theme, not the `color` prop.
+
+### Under the hood
+
+Every instance shares one animation ticker, and between gusts nothing runs at all: no frame, no timer except one that wakes the next gust. Rotation is written only when the rounded angle changed, and the letters only get their own layers while they swing.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      default: '"Kerf UI"',
+      description: 'The headline.',
+    },
+    {
+      name: 'caption',
+      type: 'string',
+      description: 'A small line under the headline.',
+    },
+    {
+      name: 'interval',
+      type: 'number',
+      default: '6',
+      description: 'Seconds between gusts; 0 for a single gust.',
+    },
+    {
+      name: 'stagger',
+      type: 'number',
+      default: '0.075',
+      description: 'Seconds between neighbouring letters in a gust.',
+    },
+    {
+      name: 'swing',
+      type: 'number',
+      default: '16',
+      description: 'Strength of a gust, roughly the peak swing in degrees.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'Letters respond to the pointer brushing past them.',
+    },
+    {
+      name: 'threads',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the threads and rails.',
+    },
+    {
+      name: 'fontSize',
+      type: 'string',
+      default: '"clamp(2.4rem, 12vw, 4.75rem)"',
+      description: 'Font size, any CSS length.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      description: 'Headline colour. Defaults to the theme foreground.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

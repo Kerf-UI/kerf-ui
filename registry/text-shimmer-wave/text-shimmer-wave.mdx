@@ -1,0 +1,116 @@
+---
+title: Text Shimmer Wave
+description: A shimmer that runs through the letters one by one, each lifting and brightening as the wave passes.
+category: text
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import BrandReact from './examples/brand.tsx'
+import BrandSvelte from './examples/brand.svelte'
+import brandReact from './examples/brand.tsx?raw'
+import brandSvelte from './examples/brand.svelte?raw'
+import LoadingReact from './examples/loading.tsx'
+import LoadingSvelte from './examples/loading.svelte'
+import loadingReact from './examples/loading.tsx?raw'
+import loadingSvelte from './examples/loading.svelte?raw'
+
+<Preview labels={['Default', 'Brand colour', 'Loading']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={brandReact} svelteCode={brandSvelte}>
+    <BrandReact slot="react" />
+    <BrandSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={loadingReact} svelteCode={loadingSvelte}>
+    <LoadingReact slot="react" />
+    <LoadingSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the text as the content. The wave starts at the first letter, runs to the last, rests, and starts again. Letters are lifted and brightened by one animation and one index variable per letter, so it is pure CSS: nothing runs in JavaScript.
+
+In Svelte, `children` is for snippets and can't be a plain string, so the text goes in the `text` prop.
+
+Letters rest in `--kerf-tsw-base` (muted text) and peak in `--kerf-tsw-peak` (foreground). Both are theme tokens by default and follow the theme; set them in a class to change the colours, for example `[--kerf-tsw-peak:var(--primary)]`. Screen readers read the text once, not letter by letter. Under reduced motion the text stays still.
+
+It relies on `@property`, `sin()`, `pow()` and `color-mix()`: any browser from 2024 on.
+
+## Kerf's touch
+
+The swell is shaped like a spring settling: a letter rises quickly and eases back down slowly, instead of a symmetric sine. The colours stay the theme's muted and foreground; set `[--kerf-tsw-peak:var(--primary)]` when the wave should be the one red thing on the page.
+
+## Under the hood
+
+Still pure CSS, so it stays `css-only`: no script, no `'use client'`. One registered number is animated on the root and every letter derives its lift, growth and colour from it. This pass puts each letter on its own compositing layer while it animates, so a frame repaints single glyphs rather than the whole line, and contains layout so the wave cannot reflow the page. Under reduced motion the animation is off and the layers are released.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'string',
+      description:
+        'The text the wave runs through. Named `text` in Svelte, where `children` is for snippets.',
+    },
+    {
+      name: 'as',
+      type: '"p" | "span" | "div" | "h1" … "h6" | "li"',
+      default: '"p"',
+      description: 'The element to render.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '1',
+      description: 'Seconds one letter takes to rise and fall.',
+    },
+    {
+      name: 'spread',
+      type: 'number',
+      default: '1',
+      description:
+        'How fast the wave crosses the text. At 1 it takes one `duration` from first letter to last; at 2, half of that.',
+    },
+    {
+      name: 'pause',
+      type: 'number',
+      default: '0.8',
+      description: 'Seconds of rest between two waves.',
+    },
+    {
+      name: 'lift',
+      type: 'number',
+      default: '0.1',
+      description: 'How high a letter rises at its peak, in em.',
+    },
+    {
+      name: 'grow',
+      type: 'number',
+      default: '0.08',
+      description: 'How much a letter grows at its peak. 0.08 is 8 %.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Motion Primitives](https://motion-primitives.com) (MIT).

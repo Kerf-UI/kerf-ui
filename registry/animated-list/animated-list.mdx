@@ -1,0 +1,59 @@
+---
+title: Animated List
+description: A list whose items appear one after another, newest on top, pushing the others down. It starts when scrolled into view.
+category: data-display
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import NotificationsReact from './examples/notifications.tsx'
+import NotificationsSvelte from './examples/notifications.svelte'
+import notificationsReact from './examples/notifications.tsx?raw'
+import notificationsSvelte from './examples/notifications.svelte?raw'
+
+<Preview>
+  <Variant reactCode={notificationsReact} svelteCode={notificationsSvelte}>
+    <NotificationsReact slot="react" client:visible />
+    <NotificationsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give `AnimatedList` a height (or let the parent's overflow clip it) and put any elements inside; they are not wrapped. The first child shows at once and the next ones follow every `delay` milliseconds, each popping in at the top while the items already there glide down. Items are listed in the order they arrive, so the first child ends up at the bottom.
+
+The list waits until it is on screen, pauses when it leaves, and with reduced motion shows every item at once. Items are revealed by a small script, so the list needs JavaScript to appear. Fade the bottom with a CSS mask, as in the example.
+
+## Kerf's touch
+
+The new item pops in on Kerf's overshoot spring, the feel of the deploy and confirm buttons.
+
+## Under the hood
+
+The list is one column, so every item already shown moves by the same distance. It measures the first item before and after the reveal (two layout reads) instead of measuring every item, and it walks the children in place without building arrays. The animation uses only `transform` and `opacity`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'delay',
+      type: 'number',
+      default: '1000',
+      description: 'Milliseconds between one item appearing and the next.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

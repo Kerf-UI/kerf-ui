@@ -1,0 +1,87 @@
+---
+title: Copy Field
+description: A terminal command with a copy button. The squares fold into a check and a highlight sweeps over the command.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Click the button, or Tab to it and press Enter or Space. The command is written to the clipboard, the two squares fold away and a check draws in, a "Copied" tag rises over the button and a highlight sweeps across the command, so you can see what was copied. After a moment it settles back, and the result is announced to screen readers. If the browser refuses the clipboard, the command is selected for you and the tag says to press the copy shortcut instead.
+
+With `autoplay` the button presses itself every few seconds while it is on screen, without touching the clipboard and without a sound. It stops when a pointer, a touch or the keyboard arrives and returns a couple of seconds after they leave. Under reduced motion the check and the tag appear without travelling or springing, and nothing plays by itself.
+
+The sound is synthesized in the browser when first needed and stays off until the visitor has interacted with the page. Set `data-kerf-mute="1"` on `<html>` to silence it.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'command',
+      type: 'string',
+      default: '"npx create-next-app@latest my-app"',
+      description:
+        'The text that gets copied. A leading runner such as `npx` is shown in a quieter colour.',
+    },
+    {
+      name: 'prompt',
+      type: 'string',
+      default: '"$"',
+      description:
+        'The character before the command. It is shown but not copied.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'The accent colour. Any CSS colour.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Copy command"',
+      description: 'What the button says to screen readers.',
+    },
+    {
+      name: 'onCopy',
+      type: '() => void',
+      description: 'Called after a successful copy.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description: 'A soft two-step click when it copies.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Plays the copy by itself while idle, without touching the clipboard.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

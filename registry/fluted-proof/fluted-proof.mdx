@@ -1,0 +1,87 @@
+---
+title: Fluted Proof
+description: 'A photo seen through fluted glass: 22 vertical flutes bend it, split its colours at the edges and catch a glint. Drag sideways to tilt it.'
+category: shaders
+tags: [canvas, media, drag]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ProofReact from './examples/proof.tsx'
+import ProofSvelte from './examples/proof.svelte'
+import proofReact from './examples/proof.tsx?raw'
+import proofSvelte from './examples/proof.svelte?raw'
+
+<Preview labels={['Proof card']}>
+  <Variant reactCode={proofReact} svelteCode={proofSvelte}>
+    <ProofReact slot="react" client:visible />
+    <ProofSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size; the photo is cropped to cover it. `angle` is controlled: pass `onAngleChange` and the surface reports a new angle while the visitor drags sideways on it (touch scrolls vertically as usual), then feed the value back. Without `onAngleChange`, dragging is off. It is a still image, so reduced motion changes nothing. It draws `ground` until the photo has loaded, and falls back to the photo itself when WebGL 2 is not available.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      default: 'required',
+      description:
+        'The photo. It must be served from the same origin or with CORS headers.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Describes the photo. Gives the surface `role="img"` and an `aria-label`; without it the surface is decorative.',
+    },
+    {
+      name: 'angle',
+      type: 'number',
+      default: '-12',
+      description: 'Viewing angle in degrees, from -50 to 50.',
+    },
+    {
+      name: 'onAngleChange',
+      type: '(angle: number) => void',
+      default: 'undefined',
+      description:
+        'Called with a whole-degree angle while dragging sideways on the surface. Giving it turns dragging on.',
+    },
+    {
+      name: 'ground',
+      type: 'string',
+      default: "'var(--muted)'",
+      description: 'Shown until the photo has loaded.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description: 'Fraction of the device pixels to render.',
+    },
+    {
+      name: 'onLoad',
+      type: '(shader: ShaderHandle) => void',
+      default: 'undefined',
+      description:
+        'Called once the photo has loaded and the first frame is drawn. `shader.toDataURL()` returns the picture as a PNG data URL.',
+    },
+    {
+      name: 'onError',
+      type: '(reason, detail?) => void',
+      default: 'undefined',
+      description:
+        'Called when WebGL 2 is missing, the shader does not compile, the photo fails to load, or the GPU drops the context.',
+    },
+  ]}
+/>

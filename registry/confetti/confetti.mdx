@@ -1,0 +1,94 @@
+---
+title: Confetti
+description: A button that throws confetti from where it sits. Eight presets, colours read from your theme at the moment it fires.
+category: feedback
+tags: [click, canvas]
+dependencies: [tailwind-variants, canvas-confetti]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import BurstReact from './examples/burst.tsx'
+import BurstSvelte from './examples/burst.svelte'
+import burstReact from './examples/burst.tsx?raw'
+import burstSvelte from './examples/burst.svelte?raw'
+import CannonsReact from './examples/cannons.tsx'
+import CannonsSvelte from './examples/cannons.svelte'
+import cannonsReact from './examples/cannons.tsx?raw'
+import cannonsSvelte from './examples/cannons.svelte?raw'
+import ShapesReact from './examples/shapes.tsx'
+import ShapesSvelte from './examples/shapes.svelte'
+import shapesReact from './examples/shapes.tsx?raw'
+import shapesSvelte from './examples/shapes.svelte?raw'
+
+<Preview labels={['Burst', 'Cannons', 'Shapes']}>
+  <Variant reactCode={burstReact} svelteCode={burstSvelte}>
+    <BurstReact slot="react" client:visible />
+    <BurstSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={cannonsReact} svelteCode={cannonsSvelte}>
+    <CannonsReact slot="react" client:visible />
+    <CannonsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={shapesReact} svelteCode={shapesSvelte}>
+    <ShapesReact slot="react" client:visible />
+    <ShapesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+`ConfettiButton` is a `<button>`: click it and the confetti starts at its centre. Pick the celebration with `preset`: `burst` (default), `random` (a new angle each time), `stars`, `hearts`, `emoji`, `side-cannons`, `fireworks` and `kerf`. `side-cannons` and `fireworks` run for a few seconds from the screen's edges and sky.
+
+Colours are CSS colours or tokens, resolved at the moment of firing from the button's own theme scope, so confetti thrown from a light panel on a dark page takes the light colours. The default palette is `primary`, `highlight`, `destructive`, `foreground` and a pale primary. Nothing fires when the visitor prefers reduced motion.
+
+To fire from your own code (after a save, say), import `fireConfetti` from the `.core` file: `fireConfetti(element, { preset: 'fireworks' })`. It takes an element, or `{ x, y }` in viewport pixels, and returns a function that cancels whatever is still scheduled.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'preset',
+      type: '"burst" | "random" | "stars" | "hearts" | "emoji" | "side-cannons" | "fireworks" | "kerf"',
+      default: '"burst"',
+      description: 'The kind of celebration.',
+    },
+    {
+      name: 'colors',
+      type: 'string[]',
+      description:
+        'CSS colours or tokens, such as `var(--primary)`. Defaults to the theme’s accents.',
+    },
+    {
+      name: 'emoji',
+      type: 'string[]',
+      default: '["🎉", "✨", "🎊"]',
+      description: 'The glyphs of the `emoji` preset.',
+    },
+    {
+      name: 'options',
+      type: 'canvas-confetti Options',
+      description:
+        'Merged over the preset, for example `{ particleCount: 200 }`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The `kerf` preset throws the two halves of a block split by a thin diagonal saw cut, Kerf's own mark, mostly in ink and warm neutrals with the odd red piece. The button presses to 0.94 and springs back on Kerf's overshoot curve, like the other buttons. New preset only: the other seven look as before.
+
+## Under the hood
+
+- Shapes (heart, emoji, the Kerf pieces) are built once and reused by every burst.
+- A theme colour is converted to hex once per computed value, not on every click; the probe element is created and removed in a single pass.
+- The reduced-motion query is read from one cached `MediaQueryList`.
+- `side-cannons` fires every other frame with twice the particles: the same stream for half the `canvas-confetti` calls. It also stops emitting while the tab is hidden.

@@ -1,0 +1,101 @@
+---
+title: Moire
+description: Two fine line screens laid over each other. Their slow drift makes large moving bands; the second screen follows the pointer. A fragment shader at full resolution.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import RingsReact from './examples/rings.tsx'
+import RingsSvelte from './examples/rings.svelte'
+import ringsReact from './examples/rings.tsx?raw'
+import ringsSvelte from './examples/rings.svelte?raw'
+import LinesReact from './examples/lines.tsx'
+import LinesSvelte from './examples/lines.svelte'
+import linesReact from './examples/lines.tsx?raw'
+import linesSvelte from './examples/lines.svelte?raw'
+import MixedReact from './examples/mixed.tsx'
+import MixedSvelte from './examples/mixed.svelte'
+import mixedReact from './examples/mixed.tsx?raw'
+import mixedSvelte from './examples/mixed.svelte?raw'
+
+<Preview labels={['Rings', 'Lines', 'Mixed']}>
+  <Variant reactCode={ringsReact} svelteCode={ringsSvelte}>
+    <RingsReact slot="react" client:visible />
+    <RingsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={linesReact} svelteCode={linesSvelte}>
+    <LinesReact slot="react" client:visible />
+    <LinesSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={mixedReact} svelteCode={mixedSvelte}>
+    <MixedReact slot="react" client:visible />
+    <MixedSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the canvas, so it works as a hero background. Rings over rings is the default; `pattern="lines"` crosses two sets of lines and `"mixed"` lays rings over lines. The bands you see are not drawn, they come from the two screens drifting against each other, so the finer the `spacing` the broader they get. Colours take any CSS colour, theme variables included, and follow a theme switch. It pauses off screen and holds one frame under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'pattern',
+      type: '"rings" | "lines" | "mixed"',
+      default: '"rings"',
+      description: 'Rings over rings, lines over lines, or rings over lines.',
+    },
+    {
+      name: 'spacing',
+      type: 'number',
+      default: '7',
+      description: 'Distance between lines, in CSS pixels. At least 2.',
+    },
+    {
+      name: 'weight',
+      type: 'number',
+      default: '0.5',
+      description: 'How much of each period is line, from 0.05 to 0.95.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is the intended pace.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Foreground colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description:
+        'Background colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description:
+        'Fraction of the device pixels to render. The effect lives in the finest lines, so keep it at 1.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: "The second screen's centre follows the pointer.",
+    },
+  ]}
+/>

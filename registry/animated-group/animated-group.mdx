@@ -1,0 +1,117 @@
+---
+title: Animated Group
+description: Brings the children of a group in one after the other, with ten presets. The animation is CSS; a few lines of JavaScript start it on mount or on scroll.
+category: layout
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import BlurSlideReact from './examples/blur-slide.tsx'
+import BlurSlideSvelte from './examples/blur-slide.svelte'
+import blurSlideReact from './examples/blur-slide.tsx?raw'
+import blurSlideSvelte from './examples/blur-slide.svelte?raw'
+import PresetsReact from './examples/presets.tsx'
+import PresetsSvelte from './examples/presets.svelte'
+import presetsReact from './examples/presets.tsx?raw'
+import presetsSvelte from './examples/presets.svelte?raw'
+import ListReact from './examples/list.tsx'
+import ListSvelte from './examples/list.svelte'
+import listReact from './examples/list.tsx?raw'
+import listSvelte from './examples/list.svelte?raw'
+
+<Preview labels={['Blur slide', 'Presets', 'List']}>
+  <Variant reactCode={blurSlideReact} svelteCode={blurSlideSvelte}>
+    <BlurSlideReact slot="react" client:visible />
+    <BlurSlideSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={presetsReact} svelteCode={presetsSvelte}>
+    <PresetsReact slot="react" client:visible />
+    <PresetsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={listReact} svelteCode={listSvelte}>
+    <ListReact slot="react" client:visible />
+    <ListSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put the items you want to stagger straight inside the group: each direct child is one step. Pick a `preset` and a `stagger`; the group starts when it first scrolls into view, or on mount with `when="mount"`. Children added later join the sequence.
+
+The presets are `fade`, `slide`, `scale`, `blur`, `blur-slide`, `zoom`, `flip`, `bounce`, `rotate`, `swing` and `kerf`. The springy ones (`zoom`, `flip`, `bounce`, `rotate`, `swing`) use a spring sampled into a CSS `linear()` easing, so they overshoot and settle with no animation code running. `slide` and `blur-slide` take a `direction`.
+
+The animation is plain CSS keyframes. Visitors who ask for reduced motion, or who have no JavaScript, see the children at once. To replay it, remount the group, as the first two examples do with `key` (React) and `{#key}` (Svelte).
+
+Under Astro, give the component a `client:` directive, or the children stay hidden.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'preset',
+      type: '"fade" | "slide" | "scale" | "blur" | "blur-slide" | "zoom" | "flip" | "bounce" | "rotate" | "swing" | "kerf"',
+      default: '"blur-slide"',
+      description: 'The way each child comes in.',
+    },
+    {
+      name: 'direction',
+      type: '"up" | "down" | "left" | "right"',
+      default: '"up"',
+      description:
+        'Where `slide` and `blur-slide` come from: the way the child moves.',
+    },
+    {
+      name: 'when',
+      type: '"view" | "mount"',
+      default: '"view"',
+      description:
+        'Start when the group first scrolls into view, or as soon as it mounts.',
+    },
+    {
+      name: 'stagger',
+      type: 'number',
+      default: '80',
+      description: 'Time between one child and the next, in milliseconds.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Time before the first child, in milliseconds.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      description:
+        'Duration of each child, in milliseconds. Defaults to the preset’s own.',
+    },
+    {
+      name: 'as',
+      type: 'string',
+      default: '"div"',
+      description: 'The element to render, such as `ul`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+`kerf` is a new preset built on Kerf's mark: a diagonal edge, the saw cut, sweeps across each child and uncovers it. `scale` now settles on Kerf's overshoot spring (it used a plain ease-out); every other preset looks as before.
+
+## Under the hood
+
+Every group on a page shares one `IntersectionObserver` (before: one per group; after: one in total, and a group leaves it as soon as it starts). A child gets `will-change` only from the moment its group starts until its own animation ends, which the group notices through one `animationend` listener, so finished children keep no compositor layer. Everything except `filter` and `clip-path` animates on `transform` and `opacity`, and the spring easings are sampled once at module load.
+
+Rewritten from [Motion Primitives](https://motion-primitives.com) (MIT).

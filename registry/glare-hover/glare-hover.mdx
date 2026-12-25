@@ -1,0 +1,107 @@
+---
+title: Glare Hover
+description: A band of light that sweeps across a card, a call to action or an alert on hover. Pure CSS.
+category: surfaces
+tags: [hover, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import CardReact from './examples/card.tsx'
+import CardSvelte from './examples/card.svelte'
+import cardReact from './examples/card.tsx?raw'
+import cardSvelte from './examples/card.svelte?raw'
+import CallToActionReact from './examples/call-to-action.tsx'
+import CallToActionSvelte from './examples/call-to-action.svelte'
+import calltoactionReact from './examples/call-to-action.tsx?raw'
+import calltoactionSvelte from './examples/call-to-action.svelte?raw'
+import AlertsReact from './examples/alerts.tsx'
+import AlertsSvelte from './examples/alerts.svelte'
+import alertsReact from './examples/alerts.tsx?raw'
+import alertsSvelte from './examples/alerts.svelte?raw'
+
+<Preview labels={['Card', 'Call to action', 'Alerts']}>
+  <Variant reactCode={cardReact} svelteCode={cardSvelte}>
+    <CardReact slot="react" />
+    <CardSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={calltoactionReact} svelteCode={calltoactionSvelte}>
+    <CallToActionReact slot="react" />
+    <CallToActionSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={alertsReact} svelteCode={alertsSvelte}>
+    <AlertsReact slot="react" />
+    <AlertsSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap any block in it and give it a radius and a background through `class`: the glare is clipped to the box. The light is the theme's primary colour at a low opacity, so it reads in light and in dark; pass `color` to change it, as the alerts do. It runs on hover and on keyboard focus inside the block, and it is switched off for visitors who ask for reduced motion.
+
+The sweep is a CSS transition on a pseudo-element: no JavaScript at runtime.
+
+### Kerf's touch
+
+The sweep eases on Kerf's standard curve, `cubic-bezier(0.4, 0, 0.2, 1)`, and the light stays the theme's red at low strength: red is the one thing that answers your pointer. Nothing else on the card is dressed up.
+
+### Under the hood
+
+The first version animated `background-position`, which repaints the card on every frame. The band is now a pseudo-element that slides with `transform`, so the sweep runs on the compositor and costs no paint. `will-change` is only set while the pointer is over the block, so a page of cards does not hold a layer per card. No API change.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'color',
+      type: 'string',
+      default: 'var(--primary)',
+      description: 'Colour of the light. Any CSS colour, so tokens work.',
+    },
+    {
+      name: 'opacity',
+      type: 'number',
+      default: '0.14',
+      description: 'Strength of the light, from 0 to 1.',
+    },
+    {
+      name: 'angle',
+      type: 'number',
+      default: '-45',
+      description: 'Direction of the sweep, in degrees.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '250',
+      description:
+        'Size of the light as a percentage of the box. Bigger is softer and slower to cross.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '650',
+      description: 'Milliseconds for one sweep.',
+    },
+    {
+      name: 'playOnce',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Sweep on hover only: when the pointer leaves, the light resets at once instead of sweeping back.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

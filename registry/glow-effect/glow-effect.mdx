@@ -1,0 +1,96 @@
+---
+title: Glow Effect
+description: An animated, blurred glow behind a button or a card, in six modes. All CSS.
+category: surfaces
+tags: [loop, background, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ButtonReact from './examples/button.tsx'
+import ButtonSvelte from './examples/button.svelte'
+import buttonReact from './examples/button.tsx?raw'
+import buttonSvelte from './examples/button.svelte?raw'
+import CardReact from './examples/card.tsx'
+import CardSvelte from './examples/card.svelte'
+import cardReact from './examples/card.tsx?raw'
+import cardSvelte from './examples/card.svelte?raw'
+import ModesReact from './examples/modes.tsx'
+import ModesSvelte from './examples/modes.svelte'
+import modesReact from './examples/modes.tsx?raw'
+import modesSvelte from './examples/modes.svelte?raw'
+
+<Preview labels={['Button', 'Card background', 'Modes']}>
+  <Variant reactCode={buttonReact} svelteCode={buttonSvelte}>
+    <ButtonReact slot="react" />
+    <ButtonSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={cardReact} svelteCode={cardSvelte}>
+    <CardReact slot="react" />
+    <CardSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={modesReact} svelteCode={modesSvelte}>
+    <ModesReact slot="react" client:visible />
+    <ModesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put `GlowEffect` inside a `relative` parent, before the content, and give the content `relative` so it sits above. The glow fills its parent, ignores the pointer and is hidden from assistive technology. It is pure CSS: nothing runs in JavaScript and it works without hydration.
+
+Colours default to the theme's accents (`--primary`, `--highlight`, `--destructive`), so it follows the theme in light and dark. Pass any CSS colours to change them. Every mode loops without a seam. Under `prefers-reduced-motion` the glow stays still.
+
+## Kerf's touch
+
+The defaults are the theme's own accents, so the glow is red-led in Prisme and Aube and follows light and dark with no setup. Nothing else is decorated.
+
+Every mode now moves a layer with `rotate`, `translate` or `transform`, so the browser runs the animation on the compositor and paints the blurred gradient once, instead of repainting it every frame. The markup gained one inner `<span>` (the fill); props and defaults are unchanged.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'colors',
+      type: 'string[]',
+      default: "['var(--primary)', 'var(--highlight)', 'var(--destructive)']",
+      description: 'Colours of the glow, any CSS colour.',
+    },
+    {
+      name: 'mode',
+      type: "'rotate' | 'pulse' | 'breathe' | 'color-shift' | 'flow-horizontal' | 'static'",
+      default: "'rotate'",
+      description: 'How the glow moves.',
+    },
+    {
+      name: 'blur',
+      type: "number | 'none' | 'softest' | 'soft' | 'medium' | 'strong' | 'stronger' | 'strongest'",
+      default: "'medium'",
+      description:
+        'Softness, in pixels, or a preset (0, 4, 8, 12, 16, 24 and 40 px).',
+    },
+    {
+      name: 'scale',
+      type: 'number',
+      default: '1',
+      description:
+        'Size of the glow relative to its box. Above 1 it spills past the edges.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '6',
+      description: 'Seconds for one cycle.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the glow layer. React uses className.',
+    },
+  ]}
+/>

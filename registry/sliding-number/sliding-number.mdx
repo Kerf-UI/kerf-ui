@@ -1,0 +1,107 @@
+---
+title: Sliding Number
+description: A number whose digits slide vertically to their new value, with decimals, padding and tabular figures.
+category: data-display
+tags: [css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import CounterReact from './examples/counter.tsx'
+import CounterSvelte from './examples/counter.svelte'
+import counterReact from './examples/counter.tsx?raw'
+import counterSvelte from './examples/counter.svelte?raw'
+import SliderReact from './examples/slider.tsx'
+import SliderSvelte from './examples/slider.svelte'
+import sliderReact from './examples/slider.tsx?raw'
+import sliderSvelte from './examples/slider.svelte?raw'
+import ClockReact from './examples/clock.tsx'
+import ClockSvelte from './examples/clock.svelte'
+import clockReact from './examples/clock.tsx?raw'
+import clockSvelte from './examples/clock.svelte?raw'
+
+<Preview labels={['Counter', 'Slider', 'Clock']}>
+  <Variant reactCode={counterReact} svelteCode={counterSvelte}>
+    <CounterReact slot="react" client:visible />
+    <CounterSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={sliderReact} svelteCode={sliderSvelte}>
+    <SliderReact slot="react" client:visible />
+    <SliderSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={clockReact} svelteCode={clockSvelte}>
+    <ClockReact slot="react" client:visible />
+    <ClockSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass a number and change it whenever you like. Each digit is a strip of 0 to 9 that slides to its new place, so a 59 → 60 roll moves the ones digit forward by one step instead of spinning back through every number. The component itself runs no JavaScript: the browser animates the change, and the demos only need script to update the value.
+
+The number takes the size, weight and colour of the text around it. Digits are tabular, so the width stays put while they change; `decimals` and `minDigits` keep the number of digits fixed for the same reason. Screen readers read the plain value once, not every digit as it slides. Under reduced motion the digits change at once.
+
+It relies on `@property` and CSS `mod()`: any browser from 2024 on.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'value',
+      type: 'number',
+      description: 'The number to show. Negative numbers get a minus sign.',
+    },
+    {
+      name: 'decimals',
+      type: 'number',
+      default: '0',
+      description:
+        'Digits after the separator. Always shown, so the width never jumps.',
+    },
+    {
+      name: 'minDigits',
+      type: 'number',
+      default: '1',
+      description: 'Minimum digits before the separator. `2` shows 7 as 07.',
+    },
+    {
+      name: 'decimalSeparator',
+      type: 'string',
+      default: '"."',
+      description: 'The character between the integer part and the decimals.',
+    },
+    {
+      name: 'groupSeparator',
+      type: 'string',
+      default: '""',
+      description: 'Put between groups of three digits, for example `","`.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '600',
+      description: 'Time a slide takes, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The slide settles on Kerf's overshoot spring (`cubic-bezier(.3, 1.3, .4, 1)`), the same family as the deploy and confirm buttons, instead of a plain ease-out. A roll lands with a small bounce.
+
+## Under the hood
+
+Still no JavaScript. Each digit column is now `contain: layout paint style`, so a slide repaints only that column and never lays out the text around it. Nothing else runs per frame.
+
+Rewritten from [Motion Primitives](https://motion-primitives.com) (MIT).

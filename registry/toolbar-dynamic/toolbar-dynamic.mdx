@@ -1,0 +1,107 @@
+---
+title: Toolbar Dynamic
+description: A small toolbar that grows into a search field or any other panel, and shrinks back, its width animated smoothly.
+category: navigation
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import SearchReact from './examples/search.tsx'
+import SearchSvelte from './examples/search.svelte'
+import searchReact from './examples/search.tsx?raw'
+import searchSvelte from './examples/search.svelte?raw'
+import LinkReact from './examples/link.tsx'
+import LinkSvelte from './examples/link.svelte'
+import linkReact from './examples/link.tsx?raw'
+import linkSvelte from './examples/link.svelte?raw'
+
+<Preview labels={['Search', 'Link field']}>
+  <Variant reactCode={searchReact} svelteCode={searchSvelte}>
+    <SearchReact slot="react" client:visible />
+    <SearchSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={linkReact} svelteCode={linkSvelte}>
+    <LinkReact slot="react" client:visible />
+    <LinkSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+The toolbar has two rows that share one cell: the resting row (`children`) and the panel. Opening swaps them and animates the width between the two, so the bar stretches to its new size while the old row fades out and the new one fades in. Closing runs it the other way. The width animates as it is, so it keeps up when you open or close it again halfway. Under reduced motion it changes size at once.
+
+You decide what opens it: put `data-toolbar-open` on any element of the resting row. Inside the panel, a `data-toolbar-close` element closes it, and a back button is always there. Escape and a click outside close it too. When it opens, the first field of the panel (or the one marked `data-autofocus`) gets focus; when it closes with the keyboard, focus returns to the opening button.
+
+`toolbarClasses` gives you the classes of a round icon button and of a text field, to keep your own content in the same style.
+
+## Kerf's touch
+
+Buttons press down and release on Kerf's spring, and the field's border turns red while you type in it, the one thing that is active.
+
+## Under the hood
+
+The document-level Escape and outside-click listeners exist only while the panel is open, so a closed toolbar adds nothing to the page. The width morph uses the Web Animations API.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'ReactNode | Snippet',
+      description:
+        'The resting toolbar. An element with data-toolbar-open opens the panel.',
+    },
+    {
+      name: 'panel',
+      type: 'ReactNode | Snippet',
+      description: 'What the toolbar grows into, next to the back button.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description:
+        'Controlled state. Leave it out to let the toolbar keep its own. Svelte: bind it.',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Starting state when uncontrolled. React only; in Svelte, start `open` at true.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: 'Called when the user opens or closes it.',
+    },
+    {
+      name: 'width',
+      type: 'number',
+      default: '300',
+      description: 'Width of the open toolbar, in pixels.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: "'Toolbar'",
+      description: 'Name of the resting toolbar, for screen readers.',
+    },
+    {
+      name: 'backLabel',
+      type: 'string',
+      default: "'Back'",
+      description: 'Name of the back button.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the wrapper. React uses className.',
+    },
+  ]}
+/>

@@ -1,0 +1,92 @@
+---
+title: Meteors
+description: Streaks of light that cross their container. Pure CSS, so it costs no JavaScript, and it takes the text colour of its parent.
+category: effects
+tags: [loop, background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import AccentReact from './examples/accent.tsx'
+import AccentSvelte from './examples/accent.svelte'
+import accentReact from './examples/accent.tsx?raw'
+import accentSvelte from './examples/accent.svelte?raw'
+
+<Preview labels={['Default', 'Accent colour']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={accentReact} svelteCode={accentSvelte}>
+    <AccentReact slot="react" />
+    <AccentSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element and clips the meteors to it. Meteors are drawn in `currentColor`, so a `text-*` class on the component recolours them. A streak always crosses the whole box, whatever its size.
+
+The motion is a CSS animation, so nothing runs in JavaScript. With reduced motion the meteors stop and stay frozen mid-flight. The layer is hidden from screen readers.
+
+## Kerf's touch
+
+The tail grows with speed: a quick meteor trails 90px, a slow one 40px, so the sky feels like it has depth. Performance: each meteor animates only `transform` and `opacity` on its own layer, and the root is contained and skipped while off screen (`content-visibility: auto`).
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'number',
+      type: 'number',
+      default: '20',
+      description: 'How many meteors.',
+    },
+    {
+      name: 'minDelay',
+      type: 'number',
+      default: '0.2',
+      description: 'Shortest wait before a meteor first appears, in seconds.',
+    },
+    {
+      name: 'maxDelay',
+      type: 'number',
+      default: '1.2',
+      description: 'Longest wait before a meteor first appears, in seconds.',
+    },
+    {
+      name: 'minDuration',
+      type: 'number',
+      default: '2',
+      description: 'Fastest crossing, in seconds.',
+    },
+    {
+      name: 'maxDuration',
+      type: 'number',
+      default: '10',
+      description: 'Slowest crossing, in seconds.',
+    },
+    {
+      name: 'angle',
+      type: 'number',
+      default: '110',
+      description:
+        'Direction of travel in degrees, as in CSS: 0 is right, 90 is down.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

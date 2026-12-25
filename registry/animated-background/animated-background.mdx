@@ -1,0 +1,121 @@
+---
+title: Animated Background
+description: A highlight that slides between the items of a group, on click or on hover. Tabs, segmented controls and card grids from one component.
+category: navigation
+tags: [hover, click]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import TabsReact from './examples/tabs.tsx'
+import TabsSvelte from './examples/tabs.svelte'
+import tabsReact from './examples/tabs.tsx?raw'
+import tabsSvelte from './examples/tabs.svelte?raw'
+import HoverTabsReact from './examples/hover-tabs.tsx'
+import HoverTabsSvelte from './examples/hover-tabs.svelte'
+import hoverTabsReact from './examples/hover-tabs.tsx?raw'
+import hoverTabsSvelte from './examples/hover-tabs.svelte?raw'
+import SegmentedReact from './examples/segmented-control.tsx'
+import SegmentedSvelte from './examples/segmented-control.svelte'
+import segmentedReact from './examples/segmented-control.tsx?raw'
+import segmentedSvelte from './examples/segmented-control.svelte?raw'
+import CardGridReact from './examples/card-grid.tsx'
+import CardGridSvelte from './examples/card-grid.svelte'
+import cardGridReact from './examples/card-grid.tsx?raw'
+import cardGridSvelte from './examples/card-grid.svelte?raw'
+import WrappingReact from './examples/wrapping.tsx'
+import WrappingSvelte from './examples/wrapping.svelte'
+import wrappingReact from './examples/wrapping.tsx?raw'
+import wrappingSvelte from './examples/wrapping.svelte?raw'
+
+<Preview
+  labels={['Tabs', 'Hover links', 'Segmented control', 'Card grid', 'Wrapping']}
+>
+  <Variant reactCode={tabsReact} svelteCode={tabsSvelte}>
+    <TabsReact slot="react" client:visible />
+    <TabsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={hoverTabsReact} svelteCode={hoverTabsSvelte}>
+    <HoverTabsReact slot="react" client:visible />
+    <HoverTabsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={segmentedReact} svelteCode={segmentedSvelte}>
+    <SegmentedReact slot="react" client:visible />
+    <SegmentedSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={cardGridReact} svelteCode={cardGridSvelte}>
+    <CardGridReact slot="react" client:visible />
+    <CardGridSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={wrappingReact} svelteCode={wrappingSvelte}>
+    <WrappingReact slot="react" client:visible />
+    <WrappingSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap your items and give each one a `data-id`. Any element works: buttons, links, cards. One highlight sits behind them and moves to the active item with a transform, so it costs no layout work.
+
+- `trigger="click"` (default) selects an item on click or Enter. Pass `defaultValue` for a first selection, or `value` and `onValueChange` to control it.
+- `trigger="hover"` follows the pointer, and also keyboard focus. It fades out when the pointer leaves.
+
+The active item gets `data-active="true"`: style its text with `data-[active=true]:…`. Plain buttons also get `aria-pressed`, and items with `role="tab"` or `role="radio"` get `aria-selected` or `aria-checked`. Items that are `disabled` are skipped.
+
+The highlight is measured, not assumed: it follows items that wrap, resize, load a font late or are added later, and it stays on target inside a zoomed or scaled container. Put colour, radius and border on it with `highlightClass`. For reduced motion it fades instead of sliding.
+
+## Under the hood
+
+Resize and mutation events are coalesced into one measurement per frame, however many items report at once, and the highlight is layout-contained. The look is unchanged; the API is untouched.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'trigger',
+      type: '"click" | "hover"',
+      default: '"click"',
+      description: 'What moves the highlight.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string | null',
+      description: 'The `data-id` selected at the start.',
+    },
+    {
+      name: 'value',
+      type: 'string | null',
+      description: 'The selected `data-id`, when you control it.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(id: string | null) => void',
+      description:
+        'Called when the selection changes. With `hover`, `null` when the pointer leaves.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '480',
+      description: 'Duration of the slide, in milliseconds.',
+    },
+    {
+      name: 'highlightClass',
+      type: 'string',
+      description: 'Classes of the highlight. `highlightClassName` in React.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Classes of the root, which lays the items out. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Motion Primitives](https://motion-primitives.com) (MIT).

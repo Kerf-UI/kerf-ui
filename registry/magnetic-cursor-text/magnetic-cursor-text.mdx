@@ -1,0 +1,80 @@
+---
+title: Magnetic Cursor Text
+description: A headline whose letters lean toward, or shy away from, the pointer on springs, swelling or thinning as it passes.
+category: text
+tags: [pointer, hover]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import AttractReact from './examples/attract.tsx'
+import AttractSvelte from './examples/attract.svelte'
+import attractReact from './examples/attract.tsx?raw'
+import attractSvelte from './examples/attract.svelte?raw'
+import RepelReact from './examples/repel.tsx'
+import RepelSvelte from './examples/repel.svelte'
+import repelReact from './examples/repel.tsx?raw'
+import repelSvelte from './examples/repel.svelte?raw'
+
+<Preview labels={['Attract', 'Repel']}>
+  <Variant reactCode={attractReact} svelteCode={attractSvelte}>
+    <AttractReact slot="react" client:visible />
+    <AttractSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={repelReact} svelteCode={repelSvelte}>
+    <RepelReact slot="react" client:visible />
+    <RepelSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a `text` and it fills the width of its container, sizing the type from it. In `attract` mode letters travel toward the pointer and gain weight; in `repel` mode they back away and thin out. The letters are real text laid out in the theme’s variable sans face, with their widths frozen so a change of weight never reflows the line. Screen readers get the plain text. Under reduced motion the letters stay put.
+
+### Kerf's touch
+
+The letter nearest the pointer turns the theme's `--primary` red while it is being pulled (or pushed), and goes back to ink when the pointer moves on: one red letter at a time, in light and dark. The springs are Kerf's (stiffness 170, damping 17), the same feel as the buttons.
+
+### Under the hood
+
+Every instance on the page shares one animation ticker, which stops when nothing moves. A letter at rest costs one comparison, and nothing is written to the page unless a rounded value changed. Layout is measured on mount, resize and font load only, never while animating. Animation pauses off screen and in a hidden tab.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      default: '"Pull me closer"',
+      description: 'The headline.',
+    },
+    {
+      name: 'radius',
+      type: 'number',
+      default: '180',
+      description: 'How far the pull reaches from the pointer, in pixels.',
+    },
+    {
+      name: 'strength',
+      type: 'number',
+      default: '22',
+      description: 'Furthest a letter travels, in pixels.',
+    },
+    {
+      name: 'mode',
+      type: '"attract" | "repel"',
+      default: '"attract"',
+      description:
+        'Letters lean in and get heavier, or lean away and get lighter.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

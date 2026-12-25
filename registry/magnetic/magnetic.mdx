@@ -1,0 +1,101 @@
+---
+title: Magnetic
+description: Pulls any element toward the pointer while it is within range, then lets it spring back.
+category: surfaces
+tags: [hover, pointer]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ButtonReact from './examples/button.tsx'
+import ButtonSvelte from './examples/button.svelte'
+import buttonReact from './examples/button.tsx?raw'
+import buttonSvelte from './examples/button.svelte?raw'
+import NestedReact from './examples/nested.tsx'
+import NestedSvelte from './examples/nested.svelte'
+import nestedReact from './examples/nested.tsx?raw'
+import nestedSvelte from './examples/nested.svelte?raw'
+import ToolbarReact from './examples/toolbar.tsx'
+import ToolbarSvelte from './examples/toolbar.svelte'
+import toolbarReact from './examples/toolbar.tsx?raw'
+import toolbarSvelte from './examples/toolbar.svelte?raw'
+
+<Preview labels={['Button', 'Nested', 'Parent area']}>
+  <Variant reactCode={buttonReact} svelteCode={buttonSvelte}>
+    <ButtonReact slot="react" client:visible />
+    <ButtonSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={nestedReact} svelteCode={nestedSvelte}>
+    <NestedReact slot="react" client:visible />
+    <NestedSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={toolbarReact} svelteCode={toolbarSvelte}>
+    <ToolbarReact slot="react" client:visible />
+    <ToolbarSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap one element. While the pointer is inside `range` (pixels from the element's resting centre) it follows the pointer by up to `intensity` of the offset, strongest near the centre, and springs home when the pointer leaves. The wrapper is an `inline-block`.
+
+`actionArea` says where the pointer counts: `self` (over the element), `parent` (over its parent, so a whole toolbar reacts) or `global` (anywhere on the page, paused while the element is off screen). Magnetics nest: each measures its own resting centre, so an inner label can drift further than its button.
+
+Only the transform moves, never the layout, so focus rings and clicks stay on the element. Touch and reduced motion leave it still. Distances are measured on screen and converted to the element's own pixels, so it also works in a zoomed or scaled container.
+
+## Kerf's touch
+
+The pull springs back with Kerf's overshoot (stiffness 200, damping 14). Nothing else is added: a magnet is movement, not decoration.
+
+## Under the hood
+
+The pointer is stored on each event and read once per frame, so there is at most one layout read per frame however fast the mouse reports (4 events per frame: 4 reads before, 1 after). All magnets share one loop, the transform is rewritten only when it visibly changes, and `will-change` is held only while the element moves.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'intensity',
+      type: 'number',
+      default: '0.5',
+      description:
+        'Share of the pointer’s offset the element follows, at the closest. 0 to 1.',
+    },
+    {
+      name: 'range',
+      type: 'number',
+      default: '120',
+      description:
+        'Distance from the element’s centre, in pixels, within which it is pulled.',
+    },
+    {
+      name: 'actionArea',
+      type: "'self' | 'parent' | 'global'",
+      default: "'self'",
+      description:
+        'Where the pointer counts: over the element, over its parent, or anywhere on the page.',
+    },
+    {
+      name: 'stiffness',
+      type: 'number',
+      default: '200',
+      description: 'Stiffness of the spring. Higher follows more tightly.',
+    },
+    {
+      name: 'damping',
+      type: 'number',
+      default: '14',
+      description: 'Damping of the spring. Lower wobbles more.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the wrapper. React uses className.',
+    },
+  ]}
+/>

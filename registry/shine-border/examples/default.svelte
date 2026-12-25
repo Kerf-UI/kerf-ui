@@ -1,0 +1,29 @@
+<script lang="ts">
+  import ShineBorder from '../shine-border.svelte'
+</script>
+
+<div
+  class="bg-card text-card-foreground border-border relative w-full max-w-sm overflow-hidden rounded-lg border"
+>
+  <ShineBorder />
+  <div class="border-border border-b p-5">
+    <h3 class="text-base font-semibold">Sign in to Kerf</h3>
+    <p class="text-muted-foreground mt-1 text-sm">We will email you a link. No password needed.</p>
+  </div>
+  <form class="grid gap-4 p-5">
+    <label class="grid gap-1.5 text-sm font-medium">
+      Work email
+      <input
+        type="email"
+        placeholder="you@company.com"
+        class="border-input bg-background placeholder:text-muted-foreground focus-visible:outline-ring h-9 rounded-md border px-3 text-sm font-normal outline-offset-2 focus-visible:outline-2"
+      />
+    </label>
+    <button
+      type="submit"
+      class="bg-primary text-primary-foreground focus-visible:outline-ring h-9 rounded-md px-4 text-sm font-medium outline-offset-2 focus-visible:outline-2"
+    >
+      Send sign-in link
+    </button>
+  </form>
+</div>

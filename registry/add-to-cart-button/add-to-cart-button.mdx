@@ -1,0 +1,151 @@
+---
+title: Add To Cart Button
+description: An "Add to cart" pill that flies the item to your cart, then turns into a quantity stepper inside the same pill. Back to zero and it is the button again.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import CartReact from './examples/cart.tsx'
+import CartSvelte from './examples/cart.svelte'
+import cartReact from './examples/cart.tsx?raw'
+import cartSvelte from './examples/cart.svelte?raw'
+import CompactReact from './examples/compact.tsx'
+import CompactSvelte from './examples/compact.svelte'
+import compactReact from './examples/compact.tsx?raw'
+import compactSvelte from './examples/compact.svelte?raw'
+import StockReact from './examples/stock.tsx'
+import StockSvelte from './examples/stock.svelte'
+import stockReact from './examples/stock.tsx?raw'
+import stockSvelte from './examples/stock.svelte?raw'
+import ControlledReact from './examples/controlled.tsx'
+import ControlledSvelte from './examples/controlled.svelte'
+import controlledReact from './examples/controlled.tsx?raw'
+import controlledSvelte from './examples/controlled.svelte?raw'
+
+<Preview
+  labels={['Flies to the cart', 'Compact', 'Limited stock', 'Controlled']}
+>
+  <Variant reactCode={cartReact} svelteCode={cartSvelte}>
+    <CartReact slot="react" client:visible />
+    <CartSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={compactReact} svelteCode={compactSvelte}>
+    <CompactReact slot="react" client:visible />
+    <CompactSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={stockReact} svelteCode={stockSvelte}>
+    <StockReact slot="react" client:visible />
+    <StockSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={controlledReact} svelteCode={controlledSvelte}>
+    <ControlledReact slot="react" client:visible />
+    <ControlledSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Press the pill: a dot (or the product picture, with `image`) arcs up and out to `target`, which gives a little bump, while the pill closes around a stepper. The width springs to the exact size of what it holds, so nothing jumps. At one item the minus becomes a trash can; pressing it at one takes the pill back to "Add to cart".
+
+By default the button keeps its own count. Pass `quantity` and `onQuantityChange` to control it instead. `onLand` fires when the item arrives, which is the right moment to update a badge. At `max` the plus dims (it stays focusable and says why) and the line under the pill tells the visitor.
+
+The plus and minus are real buttons with names, the count is announced through a polite live region, and focus follows the pill from one face to the other. Under reduced motion nothing flies and the faces swap in place.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'quantity',
+      type: 'number',
+      description:
+        'Controlled quantity. Leave it out and the button keeps its own count.',
+    },
+    {
+      name: 'defaultQuantity',
+      type: 'number',
+      default: '0',
+      description: 'The starting quantity when it is not controlled.',
+    },
+    {
+      name: 'max',
+      type: 'number',
+      default: '99',
+      description: 'Stock. The plus stops here.',
+    },
+    {
+      name: 'onQuantityChange',
+      type: '(quantity: number) => void',
+      description: 'Called with the new quantity after every press.',
+    },
+    {
+      name: 'onLand',
+      type: '(quantity: number) => void',
+      description:
+        'The item has landed on `target`, or flown off when there is none.',
+    },
+    {
+      name: 'target',
+      type: 'string | HTMLElement | (() => HTMLElement | null)',
+      description: 'Where the item flies to. It gets a small bump on arrival.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Add to cart"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'price',
+      type: 'number',
+      description:
+        'Unit price. Shown after the label and totalled under the pill.',
+    },
+    {
+      name: 'currency',
+      type: 'string',
+      default: '"€"',
+      description: 'The symbol put in front of prices.',
+    },
+    {
+      name: 'itemName',
+      type: 'string',
+      default: '"item"',
+      description:
+        'What is sold, used in the names of the buttons and in announcements.',
+    },
+    {
+      name: 'image',
+      type: 'string',
+      description:
+        'A picture URL for the flying thumbnail. Without it a dot flies.',
+    },
+    {
+      name: 'note',
+      type: 'string',
+      description: 'The line under the pill while the cart is empty.',
+    },
+    {
+      name: 'size',
+      type: '"md" | "sm"',
+      default: '"md"',
+      description: 'The pill height: 56px or 40px.',
+    },
+    {
+      name: 'hint',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the line under the pill.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

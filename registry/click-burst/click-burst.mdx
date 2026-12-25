@@ -1,0 +1,86 @@
+---
+title: Click Burst
+description: Every click throws a ring of short strokes from the exact point. They fly, shrink and vanish, swept the way the pointer was moving.
+category: effects
+tags: [click, pointer]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import AutoplayReact from './examples/autoplay.tsx'
+import AutoplaySvelte from './examples/autoplay.svelte'
+import autoplayReact from './examples/autoplay.tsx?raw'
+import autoplaySvelte from './examples/autoplay.svelte?raw'
+
+<Preview labels={['Default', 'Autoplay']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={autoplayReact} svelteCode={autoplaySvelte}>
+    <AutoplayReact slot="react" client:visible />
+    <AutoplaySvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap a card, a section or a whole page area. A click throws the burst from the exact point; the faster the pointer was moving, the more the strokes are swept that way. Enter or Space on a focused element inside bursts from that element's centre. With `autoplay` it fires now and then while it is on screen, until someone clicks. Nothing plays under reduced motion.
+
+**Kerf's touch.** Strokes alternate Kerf red and the theme's ink, each ends in the saw cut of the Kerf mark, and the ring is a small square with the theme radius that springs out with the Kerf overshoot. Set `color` to use one colour for everything.
+
+It is cheap by construction: each instance builds six bursts once and reuses them (a click past six recycles the oldest), the strokes are CSS animations on `transform` and `opacity`, nothing is read from the layout while the pointer moves, and autoplay stops when the card is off screen or the tab is hidden.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'rays',
+      type: 'number',
+      default: '10',
+      description: 'Strokes per burst, from 3 to 24.',
+    },
+    {
+      name: 'reach',
+      type: 'number',
+      default: '46',
+      description: 'How far the strokes travel, in pixels.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'false',
+      description: 'Fire a burst now and then until someone clicks.',
+    },
+    {
+      name: 'followMotion',
+      type: 'boolean',
+      default: 'true',
+      description: 'Lean the strokes the way the pointer was moving.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      description:
+        'Any CSS colour for every stroke and the ring. Kerf red and ink when left out.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'What the burst sits on top of. A snippet in Svelte.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

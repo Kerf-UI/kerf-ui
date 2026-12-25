@@ -1,0 +1,99 @@
+---
+title: Animated Circular Progress Bar
+description: A circular gauge whose arc and number animate together. A CSS transition does the work, so nothing runs per frame.
+category: feedback
+tags: [css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ColorsReact from './examples/colors.tsx'
+import ColorsSvelte from './examples/colors.svelte'
+import colorsReact from './examples/colors.tsx?raw'
+import colorsSvelte from './examples/colors.svelte?raw'
+
+<Preview labels={['Live value', 'Colours']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={colorsReact} svelteCode={colorsSvelte}>
+    <ColorsReact slot="react" />
+    <ColorsSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass a `value`; change it and the arc sweeps to the new position while the number counts up or down with it. The arc leaves a small gap before the remaining track, so a half-full gauge always reads as two pieces.
+
+The arc and the counter are two registered CSS properties (`@property`) animated by one transition. In a browser without `@property` the gauge just jumps to its value. Under reduced motion it never animates. The number is decorative: the element is a `progressbar`, so screen readers get `value`, `min` and `max`. Set the size with a class (`size-32`) and the type with `text-*`.
+
+## Kerf's touch
+
+The arc is the one red element, from the `--primary` token, over a quiet track made from `--foreground`. The easing stays a plain deceleration on purpose: a spring would overshoot and show 104%.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'value',
+      type: 'number',
+      default: '0',
+      description: 'The current value.',
+    },
+    {
+      name: 'min',
+      type: 'number',
+      default: '0',
+      description: 'The value that shows as 0%.',
+    },
+    {
+      name: 'max',
+      type: 'number',
+      default: '100',
+      description: 'The value that shows as 100%.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'The colour of the arc. Any CSS colour or token.',
+    },
+    {
+      name: 'trackColor',
+      type: 'string',
+      default: '"color-mix(in srgb, var(--foreground) 14%, transparent)"',
+      description: 'The colour of the remaining track.',
+    },
+    {
+      name: 'showValue',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the percentage in the middle.',
+    },
+    {
+      name: 'aria-label',
+      type: 'string',
+      default: '"Progress"',
+      description: 'What the gauge measures, for screen readers.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>
+
+## Under the hood
+
+No JavaScript. The root and the number are now `contain: layout paint style`, so the per-frame change to the arc and the counter is repainted inside the gauge and never re-laid out around it.

@@ -1,0 +1,62 @@
+---
+title: Kinetic Text
+description: A heading whose letters swell as the pointer passes over them, and the neighbours follow like a wave. Pure CSS.
+category: text
+tags: [hover, pointer, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the text and size it with classes. Use a **variable font**: the weight moves from 300 at rest to 900 under the pointer, 600 and 400 for the next two letters. A static font only shows the closest weight.
+
+Words stay whole, so a long heading wraps between words and never in the middle of one. Screen readers get the text once, as plain text; the split letters are hidden from them. The wave needs a hover-capable pointer and is off for visitors who ask for reduced motion, so touch screens and those visitors see the resting weight.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      description: 'The text to display.',
+    },
+    {
+      name: 'as',
+      type: '"h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div"',
+      default: '"h1"',
+      description: 'The element to render.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The letter under the pointer turns `--primary` as it swells: the one red mark, following the cursor. Nothing else is coloured.
+
+## Under the hood
+
+Still pure CSS, and only on hover-capable pointers with motion allowed. The weight and spacing change has to reflow the word (a variable font cannot be moved by the compositor), so the transition is limited to the hovered letter and its two neighbours on each side, and the rest of the heading is left alone.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

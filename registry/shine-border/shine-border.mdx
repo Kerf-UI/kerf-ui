@@ -1,0 +1,78 @@
+---
+title: Shine Border
+description: A light that circles the border of a card. Pure CSS, in your theme colours.
+category: surfaces
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import SingleReact from './examples/single-color.tsx'
+import SingleSvelte from './examples/single-color.svelte'
+import singleReact from './examples/single-color.tsx?raw'
+import singleSvelte from './examples/single-color.svelte?raw'
+
+<Preview labels={['Theme colours', 'Single colour']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={singleReact} svelteCode={singleSvelte}>
+    <SingleReact slot="react" />
+    <SingleSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside an element with `position: relative` and a border radius: the shine follows that radius and sits on the border. By default it blends `--primary` and `--highlight`, so it changes with the theme. Pass `shineColor` for one colour or a list.
+
+The light is a conic gradient on a square that turns with a CSS animation, with no JavaScript at runtime. For visitors who ask for reduced motion it stops and stays as a still arc.
+
+## Kerf's touch
+
+Theme colours only: the default arc blends `--primary` into `--highlight`, so it follows light and dark.
+
+The gradient is painted once and the square carrying it turns with `rotate`, which the browser runs on the compositor. It used to animate a registered angle, which repainted the whole ring at every frame. Props, defaults and the still arc under reduced motion are unchanged.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'borderWidth',
+      type: 'number',
+      default: '1',
+      description: 'Width of the border, in pixels.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '8',
+      description: 'Seconds for one full turn.',
+    },
+    {
+      name: 'shineColor',
+      type: 'string | string[]',
+      default: '["var(--primary)", "var(--highlight)"]',
+      description:
+        'One CSS colour or a list, in any syntax. The colours are spread along the light, from tail to head.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

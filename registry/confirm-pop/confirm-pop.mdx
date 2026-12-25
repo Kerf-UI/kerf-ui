@@ -1,0 +1,101 @@
+---
+title: Confirm Pop
+description: A destructive button that asks "are you sure?" by dividing in two, like a drop of liquid. No modal and nothing to position.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Press the pill and it pulls apart into a pale "Keep" half and a red "Delete" half, joined for a moment by a thread that snaps. Keep, wait for the timeout, or press Escape and they snap back into one. Delete and the red half swallows the other, says so with a check, and calls `onConfirm`. A moment later it goes back to rest; remove that step in your app if you want it to stay done. The bar draining off the red half is the clock for `timeout`.
+
+From the keyboard, Enter or Space divides it and focus lands on Keep, the safe half. Tab reaches Delete and Escape closes the question and gives the focus back. With `autoplay` it divides, backs out, divides again and deletes while it is on screen and nobody is on it, silently and without calling your handlers. Under reduced motion the halves swap in place with no liquid and nothing plays by itself.
+
+The liquid is a blur and threshold filter on two blobs, and the labels sit above it as ordinary buttons. The sounds are synthesized in the browser when first needed and stay off until the visitor has interacted with the page. Set `data-kerf-mute="1"` on `<html>` to silence them.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Delete project"',
+      description: 'The button at rest.',
+    },
+    {
+      name: 'confirmLabel',
+      type: 'string',
+      default: '"Delete"',
+      description: 'The half that does it.',
+    },
+    {
+      name: 'cancelLabel',
+      type: 'string',
+      default: '"Keep"',
+      description: 'The half that backs out.',
+    },
+    {
+      name: 'doneLabel',
+      type: 'string',
+      default: '"Deleted"',
+      description: 'What it says once done.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--destructive)"',
+      description: 'The danger colour. Any CSS colour.',
+    },
+    {
+      name: 'timeout',
+      type: 'number',
+      default: '4000',
+      description: 'Milliseconds before an unanswered question closes itself.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description: 'Asks and answers itself while idle, silently.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description: 'A pop when it divides and a click when it closes.',
+    },
+    {
+      name: 'onConfirm',
+      type: '() => void',
+      description: 'Called when the red half is pressed.',
+    },
+    {
+      name: 'onCancel',
+      type: '() => void',
+      description: 'Called when the question closes without confirming.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

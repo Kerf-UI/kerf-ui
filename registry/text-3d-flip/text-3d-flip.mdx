@@ -1,0 +1,97 @@
+---
+title: Text 3D Flip
+description: Text whose letters roll over like cubes when the pointer enters, one after the other.
+category: text
+tags: [hover]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import RollUpReact from './examples/roll-up.tsx'
+import RollUpSvelte from './examples/roll-up.svelte'
+import rollUpReact from './examples/roll-up.tsx?raw'
+import rollUpSvelte from './examples/roll-up.svelte?raw'
+import FromCentreReact from './examples/from-centre.tsx'
+import FromCentreSvelte from './examples/from-centre.svelte'
+import fromCentreReact from './examples/from-centre.tsx?raw'
+import fromCentreSvelte from './examples/from-centre.svelte?raw'
+
+<Preview labels={['Roll up', 'From the centre']}>
+  <Variant reactCode={rollUpReact} svelteCode={rollUpSvelte}>
+    <RollUpReact slot="react" client:visible />
+    <RollUpSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={fromCentreReact} svelteCode={fromCentreSvelte}>
+    <FromCentreReact slot="react" client:visible />
+    <FromCentreSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Move the pointer over the text: each letter rolls a quarter turn, like a cube, and lands on an identical copy of itself, so the words read the same afterwards. `staggerFrom` sets where the wave starts and `rotateDirection` which way the letters roll. On a touch screen a tap does it.
+
+Each letter is two faces and a CSS transition, with no animation library. Screen readers get the text once, in a visually hidden copy; the letters are hidden from them. Under reduced motion nothing rolls. The text colour is plain `currentColor`, so set it with a class.
+
+It renders a `p` by default; pass `as` to make it a heading.
+
+## Kerf's touch
+
+The face that rolls in is Kerf red and cools to the text colour as it lands, so each letter flashes once on its way over and the snap back to rest still changes nothing. The roll keeps its soft, no-overshoot curve: a letter that overshot a quarter turn would show a jump when it snapped home.
+
+## Under the hood
+
+A roll only moves `transform`, so it runs on the compositor; the letters get a layer (`will-change`) only while a roll is in progress, not all the time. The letters are looked up once instead of at every hover, and the roll's total time is worked out in one pass with no spread or intermediate arrays. It is a CSS transition plus a timer, so there is no frame loop to pause.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      description: 'The text to flip.',
+    },
+    {
+      name: 'as',
+      type: 'ElementType | string',
+      default: "'p'",
+      description: 'The element to render.',
+    },
+    {
+      name: 'rotateDirection',
+      type: "'top' | 'right' | 'bottom' | 'left'",
+      default: "'top'",
+      description: 'The side the front of each letter rolls towards.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '0.6',
+      description: 'Seconds one letter takes to roll.',
+    },
+    {
+      name: 'staggerDuration',
+      type: 'number',
+      default: '0.04',
+      description: 'Seconds between one letter starting and the next.',
+    },
+    {
+      name: 'staggerFrom',
+      type: "'first' | 'last' | 'center' | 'random' | number",
+      default: "'first'",
+      description:
+        'Where the wave starts: an end, the middle, a letter index, or anywhere.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

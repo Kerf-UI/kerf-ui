@@ -1,0 +1,113 @@
+---
+title: Image Comparison
+description: A before and after slider over two images or two blocks. Drag it, hover it, or move it with the arrow keys; add a spring for a looser feel.
+category: data-display
+tags: [drag, hover, media]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DragReact from './examples/drag.tsx'
+import DragSvelte from './examples/drag.svelte'
+import dragReact from './examples/drag.tsx?raw'
+import dragSvelte from './examples/drag.svelte?raw'
+import HoverReact from './examples/hover.tsx'
+import HoverSvelte from './examples/hover.svelte'
+import hoverReact from './examples/hover.tsx?raw'
+import hoverSvelte from './examples/hover.svelte?raw'
+import SpringReact from './examples/spring.tsx'
+import SpringSvelte from './examples/spring.svelte'
+import springReact from './examples/spring.tsx?raw'
+import springSvelte from './examples/spring.svelte?raw'
+
+<Preview labels={['Drag', 'Hover', 'Spring']}>
+  <Variant reactCode={dragReact} svelteCode={dragSvelte}>
+    <DragReact slot="react" client:visible />
+    <DragSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={hoverReact} svelteCode={hoverSvelte}>
+    <HoverReact slot="react" client:visible />
+    <HoverSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={springReact} svelteCode={springSvelte}>
+    <SpringReact slot="react" client:visible />
+    <SpringSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a `before` and an `after`: images, or any markup. In React they are props; in Svelte they are snippets. They are stacked and the `before` side is cut at the divider, so both should fill the box (`size-full`, `object-cover` for images). Size the component yourself, for example with an aspect ratio.
+
+In `drag` mode, press anywhere and drag; vertical swipes on touch screens still scroll the page. In `hover` mode the divider follows the mouse, and touch and pen still drag. The divider is a real slider (`role="slider"`): Tab to it, then Left and Right move it by 2, Shift by 10, Page Up and Page Down by 10, Home and End jump to each side. Pass `labels` for corner tags and `sliderLabel` to name the slider. With `spring`, the divider overshoots a little and settles; under `prefers-reduced-motion` it simply jumps.
+
+## Kerf's touch
+
+The grip springs back on Kerf's overshoot easing and presses to `.94` while dragging, like Kerf's buttons. The divider stays red, the one thing that means "this is what you move".
+
+## Under the hood
+
+The box is measured on resize and at the start of a drag, not on every pointer move. `aria-valuenow` is written only when the rounded value changes, and `will-change: clip-path` applies only while dragging.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'before',
+      type: 'ReactNode | Snippet',
+      description:
+        'The left side of the divider. A prop in React, a snippet in Svelte.',
+    },
+    {
+      name: 'after',
+      type: 'ReactNode | Snippet',
+      description: 'The right side of the divider.',
+    },
+    {
+      name: 'mode',
+      type: '"drag" | "hover"',
+      default: '"drag"',
+      description: 'Press and drag, or let the divider follow the mouse.',
+    },
+    {
+      name: 'spring',
+      type: 'boolean',
+      default: 'false',
+      description: 'Let the divider overshoot and settle like a spring.',
+    },
+    {
+      name: 'defaultPosition',
+      type: 'number',
+      default: '50',
+      description: 'Where the divider starts, from 0 to 100.',
+    },
+    {
+      name: 'onPositionChange',
+      type: '(position: number) => void',
+      description: 'Called with the position (0 to 100) the visitor picks.',
+    },
+    {
+      name: 'labels',
+      type: '[string, string]',
+      description:
+        'Corner tags for the two sides, such as ["Before", "After"].',
+    },
+    {
+      name: 'sliderLabel',
+      type: 'string',
+      default: '"Comparison position"',
+      description: 'The accessible name of the slider.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>

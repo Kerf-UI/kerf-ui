@@ -1,0 +1,131 @@
+---
+title: Undo Button
+description: A delete that can be taken back instead of confirmed first. It morphs to "Deleted · Undo" with a countdown ring, then folds into a small grey "Deleted".
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ArchiveReact from './examples/archive.tsx'
+import ArchiveSvelte from './examples/archive.svelte'
+import archiveReact from './examples/archive.tsx?raw'
+import archiveSvelte from './examples/archive.svelte?raw'
+import ShortReact from './examples/short.tsx'
+import ShortSvelte from './examples/short.svelte'
+import shortReact from './examples/short.tsx?raw'
+import shortSvelte from './examples/short.svelte?raw'
+
+<Preview labels={['Delete a file', 'Archive', '3 second timer']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={archiveReact} svelteCode={archiveSvelte}>
+    <ArchiveReact slot="react" client:visible />
+    <ArchiveSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={shortReact} svelteCode={shortSvelte}>
+    <ShortReact slot="react" client:visible />
+    <ShortSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pressing the button does not ask "are you sure?". It acts at once and gives the visitor a few seconds to change their mind: the pill morphs to "Deleted · Undo" with a ring running down around the seconds left. **Undo** (or Escape) brings the label back and calls `onUndo`. When the ring runs out the pill folds into a small grey "Deleted" with a check and calls `onCommit`, so the real work only happens once the time is up.
+
+`onCommit` may return a promise. While it is pending the pill shows a spinner; if it rejects, the button springs back to its label, shakes, and the error message appears under it. The countdown pauses while the pointer is on the pill or the keyboard focus is in it. Focus follows the morph (to Undo, then back), the result is announced to screen readers, and a second press cannot start a second countdown.
+
+Without callbacks it runs a demo: it presses itself while nobody is on it, takes every other one back, and stops when a pointer or the keyboard arrives. With `onUndo` or `onCommit` it waits for a hand. Under reduced motion the springs are dropped and the states change at once; the ring still counts down.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'onCommit',
+      type: '() => void | Promise<unknown>',
+      description:
+        'Runs when the countdown ends. A rejection brings the button back with the error message.',
+    },
+    {
+      name: 'onUndo',
+      type: '() => void',
+      description: 'Runs when the visitor presses Undo.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Delete"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'doneLabel',
+      type: 'string',
+      default: '"Deleted"',
+      description: 'Shown next to Undo, then alone once final.',
+    },
+    {
+      name: 'undoLabel',
+      type: 'string',
+      default: '"Undo"',
+      description: 'The label of the undo chip.',
+    },
+    {
+      name: 'tone',
+      type: '"destructive" | "neutral"',
+      default: '"destructive"',
+      description: 'The idle colour: the destructive token, or the foreground.',
+    },
+    {
+      name: 'icon',
+      type: '"trash" | "archive"',
+      default: '"trash"',
+      description: 'The icon drawn in the idle button.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '5000',
+      description: 'How long the visitor can undo, in milliseconds.',
+    },
+    {
+      name: 'hint',
+      type: 'string',
+      description: 'A line under the idle button.',
+    },
+    {
+      name: 'resetAfter',
+      type: 'number',
+      default: '2600',
+      description:
+        'Milliseconds after which the small "Deleted" returns to the idle label. 0 keeps it.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Demo only, without callbacks: the button presses itself while nobody is on it.',
+    },
+    {
+      name: 'fail',
+      type: '"never" | "alternate" | "always"',
+      default: '"never"',
+      description: 'Demo only: which fake commits fail.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

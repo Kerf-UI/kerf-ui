@@ -1,0 +1,78 @@
+---
+title: Liquid Metal
+description: Chrome that pours slowly across the surface and twists around the pointer. A fragment shader that reflects a small studio environment, between two colours.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import LiquidMetalDefaultReact from './examples/default.tsx'
+import LiquidMetalDefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import LiquidMetalTintedReact from './examples/tinted.tsx'
+import LiquidMetalTintedSvelte from './examples/tinted.svelte'
+import tintedReact from './examples/tinted.tsx?raw'
+import tintedSvelte from './examples/tinted.svelte?raw'
+
+<Preview labels={['Theme colours', 'Tinted']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <LiquidMetalDefaultReact slot="react" client:visible />
+    <LiquidMetalDefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={tintedReact} svelteCode={tintedSvelte}>
+    <LiquidMetalTintedReact slot="react" client:visible />
+    <LiquidMetalTintedSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. `light` and `shadow` are the brightest and darkest reflections, any CSS colour, theme variables included; they follow a theme switch. The metal pours by itself and bends around the pointer; set `interactive={false}` to turn that off. It renders at half resolution, pauses off screen and holds still under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is a slow pour.',
+    },
+    {
+      name: 'scale',
+      type: 'number',
+      default: '1',
+      description: 'Size of the ripples. Bigger is broader.',
+    },
+    {
+      name: 'light',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description: 'Brightest reflection.',
+    },
+    {
+      name: 'shadow',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'Darkest reflection.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'Bend the metal around the pointer.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '0.5',
+      description: 'Fraction of the device pixels to render.',
+    },
+  ]}
+/>

@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "deny",
+    "suspicious": "warn",
+    "perf": "warn",
+    "style": "off",
+    "pedantic": "off",
+    "nursery": "off",
+    "restriction": "off"
+  },
+  "rules": {
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
+    "oxc/no-map-spread": "off"
+  },
+  "ignorePatterns": ["dist", ".astro", "node_modules", "public", "eslint.config.js"]
+}

@@ -1,0 +1,86 @@
+---
+title: Hold to Confirm
+description: A button for things you can't take back. Hold it to fill it, let go early and it drains out again.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a `<button>`. Press and hold, or hold Space or Enter: colour pours in from the left, the label changes to "Keep holding", and when the fill is full it snaps into a check and calls `onConfirm` once. Let go early and the fill drains back out, twice as fast as it filled, so a slip never confirms anything. A moment after confirming it resets; remove that step in your app if you want it to stay confirmed.
+
+The fill is driven by a CSS variable written from one animation loop, so the button does not re-render while you hold. With `autoplay` it holds itself, silently and without calling `onConfirm`, while it is on screen and nobody is on it; a pointer or focus drains it at once. Under reduced motion the fill still runs, because it is the feedback, but nothing bounces and it never plays by itself.
+
+The sounds are synthesized in the browser when first needed and stay off until the visitor has interacted with the page. Set `data-kerf-mute="1"` on `<html>` to silence them.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Hold to delete"',
+      description: 'What the button does.',
+    },
+    {
+      name: 'done',
+      type: 'string',
+      default: '"Deleted"',
+      description: 'What it says once confirmed.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--destructive)"',
+      description: 'The fill colour. Any CSS colour.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '1200',
+      description: 'How long to hold, in milliseconds.',
+    },
+    {
+      name: 'onConfirm',
+      type: '() => void',
+      description: 'Called once, when the hold completes.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'A soft detent tick every quarter and a click when it lands.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Holds itself, silently, while nobody is on it. It never calls `onConfirm`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

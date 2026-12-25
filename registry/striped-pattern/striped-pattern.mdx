@@ -1,0 +1,82 @@
+---
+title: Striped Pattern
+description: Diagonal stripes behind your content, leaning either way. Pure SVG, so it costs no JavaScript.
+category: patterns
+tags: [background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import DashedReact from './examples/dashed.tsx'
+import DashedSvelte from './examples/dashed.svelte'
+import dashedReact from './examples/dashed.tsx?raw'
+import dashedSvelte from './examples/dashed.svelte?raw'
+import RightReact from './examples/right.tsx'
+import RightSvelte from './examples/right.svelte'
+import rightReact from './examples/right.tsx?raw'
+import rightSvelte from './examples/right.svelte?raw'
+
+<Preview labels={['Radial fade', 'Dashed', 'Right']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={dashedReact} svelteCode={dashedSvelte}>
+    <DashedReact slot="react" />
+    <DashedSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={rightReact} svelteCode={rightSvelte}>
+    <RightReact slot="react" />
+    <RightSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element. The stripes take their colour from the text colour and their width from `stroke-*`, and `[stroke-dasharray:8,4]` makes them dashed. Fade it out with a CSS mask, as in the examples.
+
+It is one tile repeated by an SVG pattern, so no JavaScript runs and the cost does not grow with the area.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'direction',
+      type: '"left" | "right"',
+      default: '"left"',
+      description: 'Which way the stripes lean.',
+    },
+    {
+      name: 'width',
+      type: 'number',
+      default: '10',
+      description:
+        'Tile width in pixels, which sets the spacing between stripes.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '10',
+      description: 'Tile height in pixels.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+Nothing is added on purpose: the stripes stay the theme's muted ink. It is also `contain: paint`, so the browser repaints only this layer and never lets it spill over its neighbours.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

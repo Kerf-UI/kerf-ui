@@ -1,0 +1,106 @@
+---
+title: Bento Grid
+description: A grid of feature cards with a title, a description and any background. The call to action slides in on hover and focus.
+category: layout
+tags: [hover, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import FeaturesReact from './examples/features.tsx'
+import FeaturesSvelte from './examples/features.svelte'
+import featuresReact from './examples/features.tsx?raw'
+import featuresSvelte from './examples/features.svelte?raw'
+import VerticalReact from './examples/vertical.tsx'
+import VerticalSvelte from './examples/vertical.svelte'
+import verticalReact from './examples/vertical.tsx?raw'
+import verticalSvelte from './examples/vertical.svelte?raw'
+
+<Preview labels={['Features', 'Tall cards']}>
+  <Variant reactCode={featuresReact} svelteCode={featuresSvelte}>
+    <FeaturesReact slot="react" client:visible />
+    <FeaturesSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={verticalReact} svelteCode={verticalSvelte}>
+    <VerticalReact slot="react" />
+    <VerticalSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+`BentoGrid` is a three-column grid with rows 22rem high; each `BentoCard` spans three columns on small screens, and you set its place on large ones with `col-span-*`, `col-start-*` and `row-*` classes, as in the examples. The `background` fills the card behind the text, so position it with `absolute`. In React `icon` and `background` are nodes; in Svelte they are snippets.
+
+On large screens the icon shrinks and the title lifts on hover or focus to make room for the call to action; with reduced motion nothing moves. The card has no JavaScript of its own. The first example reuses Marquee, Animated List and Orbiting Circles as backgrounds, so it needs those installed too.
+
+### Kerf's touch
+
+Text, icon and call to action move on Kerf's overshoot spring (`cubic-bezier(.3,1.5,.4,1)`), the arrow nudges forward when the link is hovered or focused, and the link is the one red element of the card.
+
+### Under the hood
+
+Still CSS only. `transition-all` is gone: the text and icon animate `transform`, the call to action `transform` and `opacity`, and the hover veil is always painted and only fades `opacity`, so no hover repaints the card. The per-element `transform-gpu` layers are removed (a grid of cards no longer holds a dozen idle layers) and the card is `contain: layout paint`.
+
+## Props
+
+### BentoGrid
+
+<PropsTable
+  props={[
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the grid’s own classes. `className` in React. Add `lg:grid-rows-3` for cards that span rows.',
+    },
+  ]}
+/>
+
+### BentoCard
+
+<PropsTable
+  props={[
+    {
+      name: 'name',
+      type: 'string',
+      description: 'The card’s title.',
+    },
+    {
+      name: 'description',
+      type: 'string',
+      description: 'One line under the title.',
+    },
+    {
+      name: 'href',
+      type: 'string',
+      description: 'Where the call to action leads.',
+    },
+    {
+      name: 'cta',
+      type: 'string',
+      description: 'Text of the call to action.',
+    },
+    {
+      name: 'icon',
+      type: 'ReactNode (Svelte: Snippet)',
+      description:
+        'An inline SVG. It fills a 3rem square and is hidden from screen readers.',
+    },
+    {
+      name: 'background',
+      type: 'ReactNode (Svelte: Snippet)',
+      description: 'Fills the card behind the text.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Merged with the card’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

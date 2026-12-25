@@ -1,0 +1,134 @@
+---
+title: Dock
+description: A row of icons that swell as the pointer or keyboard focus comes near. Each icon is a real link or button with a label.
+category: navigation
+tags: [hover, pointer]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import GroupedReact from './examples/grouped.tsx'
+import GroupedSvelte from './examples/grouped.svelte'
+import groupedReact from './examples/grouped.tsx?raw'
+import groupedSvelte from './examples/grouped.svelte?raw'
+import FlatReact from './examples/flat.tsx'
+import FlatSvelte from './examples/flat.svelte'
+import flatReact from './examples/flat.tsx?raw'
+import flatSvelte from './examples/flat.svelte?raw'
+
+<Preview labels={['Magnifying', 'Grouped', 'Flat']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={groupedReact} svelteCode={groupedSvelte}>
+    <GroupedReact slot="react" client:visible />
+    <GroupedSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={flatReact} svelteCode={flatSvelte}>
+    <FlatReact slot="react" client:visible />
+    <FlatSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put `DockIcon`s inside `Dock`. A `DockIcon` with an `href` renders a link, without one a button; its `label` becomes the accessible name and a small caption above the icon on hover and keyboard focus. Anything else inside the dock, such as a separator, is laid out as it is and ignored by the magnification.
+
+The pointer magnifies the icons near it with a spring; moving the focus with Tab or the arrow keys does the same, so keyboard users see the same dock. Touch screens and visitors who prefer reduced motion get the resting size. Nothing runs between movements: the animation stops once the icons settle. Use `disableMagnification` and the `flat` icon style for a plain toolbar.
+
+## Kerf's touch
+
+The icon under the pointer or focus gets a small red dot, the one thing that is active; the caption pops in on Kerf's spring and is set in the mono face, and icons press down a pixel when clicked.
+
+## Under the hood
+
+Every dock on the page shares one animation ticker, which stops when the icons settle. Pointer moves only record the pointer's position: the icons are measured once per frame instead of once per event. Springs live in preallocated typed arrays, the icon list is cached, and a settled icon causes no style writes.
+
+## Props
+
+### Dock
+
+<PropsTable
+  props={[
+    {
+      name: 'iconSize',
+      type: 'number',
+      default: '40',
+      description: 'Resting size of an icon, in pixels.',
+    },
+    {
+      name: 'iconMagnification',
+      type: 'number',
+      default: '60',
+      description: 'Size of the icon under the pointer, in pixels.',
+    },
+    {
+      name: 'iconDistance',
+      type: 'number',
+      default: '140',
+      description:
+        'How far from an icon’s centre the magnification fades out, in pixels.',
+    },
+    {
+      name: 'disableMagnification',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keep every icon at its resting size.',
+    },
+    {
+      name: 'direction',
+      type: '"top" | "middle" | "bottom"',
+      default: '"middle"',
+      description:
+        'Where icons sit as they grow: against the top, the middle or the bottom of the dock.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+### DockIcon
+
+<PropsTable
+  props={[
+    {
+      name: 'label',
+      type: 'string',
+      description:
+        'The accessible name, also shown as a caption on hover and focus.',
+    },
+    {
+      name: 'href',
+      type: 'string',
+      description:
+        'Renders a link. Without it the icon is a button and takes `onClick`.',
+    },
+    {
+      name: 'flat',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Highlight the icon with a background on hover. Meant for `disableMagnification`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Merged with the icon’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

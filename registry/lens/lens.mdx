@@ -1,0 +1,94 @@
+---
+title: Lens
+description: A round magnifier that follows the pointer over an image or any block of content.
+category: surfaces
+tags: [pointer, media]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import PointerReact from './examples/pointer.tsx'
+import PointerSvelte from './examples/pointer.svelte'
+import pointerReact from './examples/pointer.tsx?raw'
+import pointerSvelte from './examples/pointer.svelte?raw'
+import StaticReact from './examples/static.tsx'
+import StaticSvelte from './examples/static.svelte'
+import staticReact from './examples/static.tsx?raw'
+import staticSvelte from './examples/static.svelte?raw'
+import RestingReact from './examples/resting.tsx'
+import RestingSvelte from './examples/resting.svelte'
+import restingReact from './examples/resting.tsx?raw'
+import restingSvelte from './examples/resting.svelte?raw'
+
+<Preview labels={['Follows the pointer', 'Fixed', 'Resting position']}>
+  <Variant reactCode={pointerReact} svelteCode={pointerSvelte}>
+    <PointerReact slot="react" client:visible />
+    <PointerSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={staticReact} svelteCode={staticSvelte}>
+    <StaticReact slot="react" client:visible />
+    <StaticSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={restingReact} svelteCode={restingSvelte}>
+    <RestingReact slot="react" client:visible />
+    <RestingSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap the content to magnify. The lens is a second copy of it, scaled up around the pointer and cut to a circle, so it works on images, text, cards, anything. The copy is hidden from assistive technology and cannot be focused or clicked.
+
+The component is a focusable group: with the keyboard, focus it and move the lens with the arrow keys; Escape hides it. Touch screens do not get a lens, so the content stays scrollable. Positions are in pixels, from the top left corner of the component. Under `prefers-reduced-motion` the lens jumps instead of easing.
+
+## Kerf's touch
+
+The lens pops open on a spring with a small overshoot, like Kerf's other controls. While the keyboard drives it, the rim turns red (`--primary`), the one state that needs a cue.
+
+## Under the hood
+
+The rim used to animate `top`, `left`, `width` and `height` (layout on every frame); it now only moves and scales with `transform`. The circle is cut with `clip-path` instead of a mask gradient. The box is measured on entry and after a scroll or resize, not on every move (4 events per frame: 4 reads before, 0 after), the goal is computed into plain numbers rather than a new object each frame, and all lenses share one loop. Zoom and size are written only when the props change.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'zoomFactor',
+      type: 'number',
+      default: '1.8',
+      description: 'Magnification inside the lens. At least 1.',
+    },
+    {
+      name: 'lensSize',
+      type: 'number',
+      default: '160',
+      description: 'Diameter of the lens, in pixels.',
+    },
+    {
+      name: 'position',
+      type: '{ x: number; y: number }',
+      description:
+        'A fixed lens, always shown at this point. The pointer does not move it.',
+    },
+    {
+      name: 'defaultPosition',
+      type: '{ x: number; y: number }',
+      description:
+        'Where the lens rests while the pointer is away. Without it the lens hides when the pointer leaves.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: "'Zoomable area'",
+      description: 'Accessible name of the region.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the wrapper. React uses className.',
+    },
+  ]}
+/>

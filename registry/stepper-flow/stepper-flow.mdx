@@ -1,0 +1,87 @@
+---
+title: Stepper Flow
+description: A checkout stepper with no card and no row of dots. The steps are lines on a drum that rolls on a spring.
+category: navigation
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+The step you are on faces you, big, with its detail underneath; the steps before and after turn away, small and pale. Press the round button and the drum rolls a line up on a spring that overshoots and settles, the step you leave gets its check, and the ring around the button gains a share. On the last step the ring closes and the arrow becomes a check, then everything unwinds after a moment so the next person can try. Pass your own `steps`, each with a `label` and an optional `detail`.
+
+The two buttons are real buttons. With focus anywhere inside, the right and down arrows and Enter go on and the left and up arrows go back. The step count is announced politely. While nobody touches it, it presses its own button, silently and without calling `onStep` or `onComplete`; set `autoplay` to `false` in your app. Under reduced motion the drum jumps to the line and nothing plays by itself. The ticks are synthesised on the first press and muted by `<html data-kerf-mute="1">`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'steps',
+      type: '{ label: string; detail?: string }[]',
+      default: 'Bag, Shipping, Payment, Review',
+      description: 'The steps of the flow.',
+    },
+    {
+      name: 'start',
+      type: 'number',
+      default: '0',
+      description: 'The step it opens on.',
+    },
+    {
+      name: 'accent',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Colour of the ring, the button and the checks.',
+    },
+    {
+      name: 'currency',
+      type: 'string',
+      default: '"€"',
+      description: 'Symbol used in the default details.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description: 'Presses its own button, silently, while nobody touches it.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description: 'A tick per step and two notes at the end.',
+    },
+    {
+      name: 'onStep',
+      type: '(index: number) => void',
+      description: 'Called with the new step.',
+    },
+    {
+      name: 'onComplete',
+      type: '(order: { shipping: string; payment: string; total: number }) => void',
+      description: 'Called when the last step is confirmed.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

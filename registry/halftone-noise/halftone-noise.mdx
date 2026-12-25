@@ -1,0 +1,90 @@
+---
+title: Halftone Noise
+description: Drifting noise printed as a rotated halftone dot screen. Dot size follows the noise, so the picture reads as ink on paper. A fragment shader.
+category: shaders
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import HalftoneNoiseDefaultReact from './examples/default.tsx'
+import HalftoneNoiseDefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import HalftoneNoiseCoarseReact from './examples/coarse.tsx'
+import HalftoneNoiseCoarseSvelte from './examples/coarse.svelte'
+import coarseReact from './examples/coarse.tsx?raw'
+import coarseSvelte from './examples/coarse.svelte?raw'
+
+<Preview labels={['Theme colours', 'Coarse screen']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <HalftoneNoiseDefaultReact slot="react" client:visible />
+    <HalftoneNoiseDefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={coarseReact} svelteCode={coarseSvelte}>
+    <HalftoneNoiseCoarseReact slot="react" client:visible />
+    <HalftoneNoiseCoarseSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. `spacing` is in CSS pixels, so the dots keep their size on any screen density. `ink` and `paper` take any CSS colour, theme variables included, and follow a theme switch. It renders at full resolution so the dot edges stay crisp, pauses off screen and holds still under reduced motion; without WebGL 2 it falls back to a flat dot pattern.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'spacing',
+      type: 'number',
+      default: '9',
+      description: 'Distance between dot centres, in CSS pixels.',
+    },
+    {
+      name: 'angle',
+      type: 'number',
+      default: '45',
+      description: 'Screen angle, in degrees.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is a slow drift.',
+    },
+    {
+      name: 'scale',
+      type: 'number',
+      default: '1',
+      description: 'Size of the noise shapes. Bigger is broader.',
+    },
+    {
+      name: 'density',
+      type: 'number',
+      default: '0',
+      description: 'From -1 to 1: smaller or bigger dots overall.',
+    },
+    {
+      name: 'ink',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description: 'Dot colour.',
+    },
+    {
+      name: 'paper',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'Background colour.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description: 'Fraction of the device pixels to render.',
+    },
+  ]}
+/>

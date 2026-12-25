@@ -1,0 +1,87 @@
+---
+title: Spinning Text
+description: Text set on a circle that turns slowly. Pure CSS, with room in the middle for a logo or an icon.
+category: text
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import BadgeReact from './examples/badge.tsx'
+import BadgeSvelte from './examples/badge.svelte'
+import badgeReact from './examples/badge.tsx?raw'
+import badgeSvelte from './examples/badge.svelte?raw'
+
+<Preview labels={['Default', 'Around a logo']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={badgeReact} svelteCode={badgeSvelte}>
+    <BadgeReact slot="react" />
+    <BadgeSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+The text is split into letters, each placed on the ring at its own angle, and one CSS animation turns the ring: nothing runs in JavaScript. The font is monospace by default so the letters sit evenly, and the radius grows with the text so they never touch. Screen readers read the text once, in a visually hidden copy; the letters are hidden from them.
+
+Anything you put inside is centred in the ring. The component takes the size of the ring, so it sits in a layout like any other box; set `text-*` classes to scale it. End the text with a separator such as • so the loop reads well. Under reduced motion the ring stays still.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      description: 'The text to set on the ring.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '10',
+      description: 'Seconds for one full turn.',
+    },
+    {
+      name: 'reverse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Turn counter-clockwise.',
+    },
+    {
+      name: 'radius',
+      type: 'number',
+      description:
+        'Radius of the ring in `ch`, the width of a "0". Grows with the text when left out.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode | Snippet',
+      description: 'Content for the middle of the ring.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The first letter of the text is drawn in `--primary`: the one red mark on the ring, where the sentence starts. The rest is `--foreground`, so it reads in light and dark.
+
+## Under the hood
+
+Still no JavaScript. The ring is one compositor layer (`will-change: transform`, dropped under reduced motion) that is rasterised once and only rotated, and the root is `contain: layout style` so nothing outside it reflows.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

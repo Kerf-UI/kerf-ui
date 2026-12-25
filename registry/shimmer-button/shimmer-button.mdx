@@ -1,0 +1,79 @@
+---
+title: Shimmer Button
+description: A primary pill with a thin light that runs round its edge and a glint that sweeps across. All CSS, so it costs nothing per frame.
+category: actions
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a `<button>`: every button attribute and event works. By default it takes the theme's primary colours; `background` and `shimmerColor` accept any CSS value. The pill springs on hover and press. The light is a CSS animation; visitors who ask for reduced motion get a still frame of the edge light.
+
+## Kerf's touch
+
+Same spring and press scale as Deploy Button and Async Button, with the pill on the theme's primary. A `touch-action` and `user-select` pass so it behaves on touch.
+
+## Under the hood
+
+Both lights move with `transform` only, so the compositor runs them and the main thread stays idle. The rotating edge light now uses a layer about `100% + 160px` wide instead of 300%, which cuts its area several times over with the same look. Nothing runs in JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'shimmerColor',
+      type: 'string',
+      default: '"var(--primary-foreground)"',
+      description: 'Colour of the travelling light.',
+    },
+    {
+      name: 'shimmerSize',
+      type: 'string',
+      default: '"1.5px"',
+      description: 'Width of the lit edge, as a CSS length.',
+    },
+    {
+      name: 'shimmerDuration',
+      type: 'string',
+      default: '"3s"',
+      description: 'Time for the light to cross the button.',
+    },
+    {
+      name: 'borderRadius',
+      type: 'string',
+      default: '"99px"',
+      description: 'Corner radius.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'The button’s fill.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

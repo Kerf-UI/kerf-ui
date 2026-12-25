@@ -1,0 +1,39 @@
+---
+title: Template
+description: One sentence on what it does and when to reach for it.
+category: actions
+tags: []
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import BasicReact from './examples/basic.tsx'
+import BasicSvelte from './examples/basic.svelte'
+import basicReactCode from './examples/basic.tsx?raw'
+import basicSvelteCode from './examples/basic.svelte?raw'
+
+<Preview labels={['Default']}>
+  <Variant reactCode={basicReactCode} svelteCode={basicSvelteCode}>
+    <BasicReact slot="react" />
+    <BasicSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Say how it is used, in a sentence or two, then show more examples. Several variants go in one `Preview`, one `Variant` each; add `client:visible` to an example only when it needs JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>

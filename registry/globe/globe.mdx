@@ -1,0 +1,126 @@
+---
+title: Globe
+description: A dotted globe that turns by itself and follows a drag. Markers and travelling arcs, colours from the theme, paused off screen.
+category: data-display
+tags: [drag, loop, canvas]
+dependencies: [tailwind-variants, cobe]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ArcsReact from './examples/arcs.tsx'
+import ArcsSvelte from './examples/arcs.svelte'
+import arcsReact from './examples/arcs.tsx?raw'
+import arcsSvelte from './examples/arcs.svelte?raw'
+
+<Preview labels={['Markers', 'Arcs']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={arcsReact} svelteCode={arcsSvelte}>
+    <ArcsReact slot="react" client:visible />
+    <ArcsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+The globe fills the width of its parent and stays square. Colours take any CSS colour, theme variables included, and follow a theme switch on their own. Markers use `[latitude, longitude]`. Add `arcs` to draw connections: a light travels along each one.
+
+The globe turns slowly, follows a drag and eases back to its pace when released. It stops while off screen, and shows a still frame under reduced motion.
+
+### Kerf's touch
+
+Red has one job here: the light that travels along an arc. The markers are now drawn in `--foreground` instead of `--primary` (the one default that changed), so the moving light is the only thing that asks for attention. On first paint the globe settles in on Kerf's overshoot spring, a small scale-up past 1 and back, together with its fade.
+
+### Under the hood
+
+- One animation loop is shared by every globe on the page. It stops when none is visible, and while the tab is hidden.
+- Each frame reuses the same state object and the same arc objects, rewriting only their progress. The per-frame allocations on our side went from about 14 short-lived objects (with 6 arcs) to none. Markers and arcs are compared with plain loops instead of `JSON.stringify`, and only when props change.
+- A resize now resizes the canvas of the running renderer. Before, every width change destroyed the WebGL context and compiled the shaders again.
+- The pixel ratio is capped so the backing store stays under about 900 px a side, in half-steps: a 576 px globe on a 2x screen draws 864 px instead of 1152 px, 44% fewer shaded pixels, with the same look.
+- Colour changes from a theme switch are batched into one update.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'markers',
+      type: '{ location: [number, number]; size?: number }[]',
+      default: 'eight cities',
+      description: 'Points on the surface. `size` is around 0.05.',
+    },
+    {
+      name: 'arcs',
+      type: '{ from: [number, number]; to: [number, number] }[]',
+      default: '[]',
+      description: 'Connections between two places.',
+    },
+    {
+      name: 'baseColor',
+      type: 'string',
+      default: '"var(--muted)"',
+      description: 'Colour of the sphere.',
+    },
+    {
+      name: 'mapColor',
+      type: 'string',
+      default: '"var(--muted-foreground)"',
+      description: 'Colour of the land dots.',
+    },
+    {
+      name: 'markerColor',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Colour of the markers. Was `var(--primary)` before the Kerf pass.',
+    },
+    {
+      name: 'arcColor',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Colour of the arcs.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '0.18',
+      description: 'Turn speed in radians per second.',
+    },
+    {
+      name: 'theta',
+      type: 'number',
+      default: '0.3',
+      description: 'Tilt of the globe, in radians.',
+    },
+    {
+      name: 'mapSamples',
+      type: 'number',
+      default: '16000',
+      description: 'Number of land dots. More is finer and heavier.',
+    },
+    {
+      name: 'draggable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Lets the visitor spin the globe with a drag.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

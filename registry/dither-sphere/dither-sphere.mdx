@@ -1,0 +1,93 @@
+---
+title: Dither Sphere
+description: A slowly turning sphere printed in one-bit ordered dither, lit by a lamp that follows the pointer. A fragment shader at full resolution.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CoarseReact from './examples/coarse.tsx'
+import CoarseSvelte from './examples/coarse.svelte'
+import coarseReact from './examples/coarse.tsx?raw'
+import coarseSvelte from './examples/coarse.svelte?raw'
+
+<Preview labels={['Sphere', 'Coarse']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={coarseReact} svelteCode={coarseSvelte}>
+    <CoarseReact slot="react" client:visible />
+    <CoarseSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the canvas, so it works as a hero background. Every dot is either the foreground or the background colour, picked by an 8 × 8 Bayer matrix. This is a separate component from [Dither](/components/dither), which dithers an image or a gradient. Colours take any CSS colour, theme variables included, and follow a theme switch. It pauses off screen and holds one frame under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'pixel',
+      type: 'number',
+      default: '3',
+      description: 'Size of one dither dot, in CSS pixels.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '0.36',
+      description: 'Sphere radius as a fraction of the height.',
+    },
+    {
+      name: 'texture',
+      type: 'number',
+      default: '0.3',
+      description: 'How much surface pattern shows on the sphere, from 0 to 1.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is the intended pace.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Foreground colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description:
+        'Background colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description:
+        'Fraction of the device pixels to render. Dots are already coarse, so 1 costs little.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'The light follows the pointer.',
+    },
+  ]}
+/>

@@ -1,0 +1,77 @@
+---
+title: Press Weight Text
+description: Press and hold a word, and the letters under the pointer grow heavier and sink like ink in paper, then slowly recover.
+category: text
+tags: [pointer, click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview labels={['Default']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pressure builds under the pointer for as long as it is held and spreads over a few letters, so you can drag along the word to soak it in. Space or Enter does the same from the middle when the word has focus. It needs a variable font with a `wght` axis; the theme’s sans has one, so `min` and `max` can be anything from 100 to 900. Under reduced motion a press is a single step instead of a build-up.
+
+### Kerf's touch
+
+Pressed letters ink toward the theme's `--primary` as they gain weight, like red ink soaking into the paper. The stain fades a little slower than the weight recovers, so you can see where you pressed. It follows light and dark.
+
+### Under the hood
+
+Every instance shares one animation ticker, which stops once the word has healed. Weight, sink and ink are written only when their rounded value changes, from a few shared strings. Letter positions are measured on mount, resize and font load, never while pressing. Animation pauses off screen and in a hidden tab.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      default: '"Pressure"',
+      description: 'The word or line.',
+    },
+    {
+      name: 'min',
+      type: 'number',
+      default: '200',
+      description: 'Lightest weight on the font’s wght axis.',
+    },
+    {
+      name: 'max',
+      type: 'number',
+      default: '700',
+      description: 'Heaviest weight on the font’s wght axis.',
+    },
+    {
+      name: 'spread',
+      type: 'number',
+      default: '1.6',
+      description: 'How far pressure spreads, in letters.',
+    },
+    {
+      name: 'rate',
+      type: 'number',
+      default: '2.2',
+      description: 'How fast pressure builds while held, per second.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

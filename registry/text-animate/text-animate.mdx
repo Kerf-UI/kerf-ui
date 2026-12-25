@@ -1,0 +1,149 @@
+---
+title: Text Animate
+description: Text that reveals itself by character, word or line, with eleven presets. The animation is plain CSS, so it costs next to nothing.
+category: text
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ByCharacterReact from './examples/by-character.tsx'
+import ByCharacterSvelte from './examples/by-character.svelte'
+import byCharacterReact from './examples/by-character.tsx?raw'
+import byCharacterSvelte from './examples/by-character.svelte?raw'
+import ByWordReact from './examples/by-word.tsx'
+import ByWordSvelte from './examples/by-word.svelte'
+import byWordReact from './examples/by-word.tsx?raw'
+import byWordSvelte from './examples/by-word.svelte?raw'
+import ByLineReact from './examples/by-line.tsx'
+import ByLineSvelte from './examples/by-line.svelte'
+import byLineReact from './examples/by-line.tsx?raw'
+import byLineSvelte from './examples/by-line.svelte?raw'
+import PlayfulReact from './examples/playful.tsx'
+import PlayfulSvelte from './examples/playful.svelte'
+import playfulReact from './examples/playful.tsx?raw'
+import playfulSvelte from './examples/playful.svelte?raw'
+import PresetsReact from './examples/presets.tsx'
+import PresetsSvelte from './examples/presets.svelte'
+import presetsReact from './examples/presets.tsx?raw'
+import presetsSvelte from './examples/presets.svelte?raw'
+
+<Preview
+  labels={['By character', 'By word', 'By line', 'Playful', 'All presets']}
+>
+  <Variant reactCode={byCharacterReact} svelteCode={byCharacterSvelte}>
+    <ByCharacterReact slot="react" client:visible />
+    <ByCharacterSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={byWordReact} svelteCode={byWordSvelte}>
+    <ByWordReact slot="react" client:visible />
+    <ByWordSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={byLineReact} svelteCode={byLineSvelte}>
+    <ByLineReact slot="react" client:visible />
+    <ByLineSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={playfulReact} svelteCode={playfulSvelte}>
+    <PlayfulReact slot="react" client:visible />
+    <PlayfulSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={presetsReact} svelteCode={presetsSvelte}>
+    <PresetsReact slot="react" client:visible />
+    <PresetsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the text as a string and pick a preset with `animation` and a unit with `by`. Style it with `class` like any element; the component sets no font, size or colour.
+
+Each piece runs a CSS animation, delayed by its position, so the cost is the same for ten letters as for a hundred. Words never break in the middle when you split by character. Screen readers get the real text once; the animated pieces are hidden from them. With reduced motion, or without JavaScript, the text simply shows.
+
+By default the text waits to scroll into view and plays again on every return. Set `once` to play it a single time.
+
+## Kerf's touch
+
+The presets that scale or rotate settle on Kerf's overshoot spring, the one used by the buttons; the others ease out. Text colour and font come from the element, so the theme drives them.
+
+## Under the hood
+
+No script runs per frame: each piece is a CSS animation of transform, opacity and, for the blur presets, filter. The script only flips one attribute when the text scrolls into view.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'string',
+      description:
+        'The text. Named `text` in Svelte, where `children` is for snippets. With `by="line"`, a new line starts at each `\\n`.',
+    },
+    {
+      name: 'animation',
+      type: '"fadeIn" | "blurIn" | "blurInUp" | "blurInDown" | "slideUp" | "slideDown" | "slideLeft" | "slideRight" | "scaleUp" | "scaleDown" | "rotateIn"',
+      default: '"blurInUp"',
+      description: 'The preset each piece plays.',
+    },
+    {
+      name: 'by',
+      type: '"text" | "word" | "character" | "line"',
+      default: '"word"',
+      description: 'What a piece is.',
+    },
+    {
+      name: 'as',
+      type: '"p" | "span" | "div" | "h1" … "h6" | "li" | "section" | "article"',
+      default: '"p"',
+      description: 'The element to render.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Time before the first piece starts, in milliseconds.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '600',
+      description: 'Duration of one piece, in milliseconds.',
+    },
+    {
+      name: 'stagger',
+      type: 'number',
+      description:
+        'Pause between two pieces, in milliseconds. Defaults to 0 by text, 70 by word, 28 by character and 140 by line.',
+    },
+    {
+      name: 'startOnView',
+      type: 'boolean',
+      default: 'true',
+      description: 'Wait for the text to scroll into view.',
+    },
+    {
+      name: 'once',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Animate only the first time, instead of on every return into view.',
+    },
+    {
+      name: 'segmentClassName',
+      type: 'string',
+      description:
+        'Class applied to each animated piece. `segmentClassName` in both frameworks.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

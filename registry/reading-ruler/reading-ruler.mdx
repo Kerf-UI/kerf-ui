@@ -1,0 +1,69 @@
+---
+title: Reading Ruler
+description: A band one line tall follows the pointer and snaps to lines, shading the lines above and below. Arrow keys move it too.
+category: text
+tags: [pointer]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import TwoLinesReact from './examples/two-lines.tsx'
+import TwoLinesSvelte from './examples/two-lines.svelte'
+import twoLinesReact from './examples/two-lines.tsx?raw'
+import twoLinesSvelte from './examples/two-lines.svelte?raw'
+
+<Preview labels={['Default', 'Two lines']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={twoLinesReact} svelteCode={twoLinesSvelte}>
+    <TwoLinesReact slot="react" client:visible />
+    <TwoLinesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the paragraph as `text`. Move the pointer over it and the band follows, a whole line at a time, with the rest of the paragraph dimmed. Focus it and press the up and down arrows to move the band without the pointer. It waits on the line you last read. Under reduced motion the band jumps instead of travelling.
+
+**Kerf's touch.** The text is set in the site's reading face (`--font-site` when the theme scope has one, else `--font-sans`), the shades are the theme background so it works in light and dark, the band's hairlines are the border colour, its left marker is Kerf red, and it travels on the Kerf spring with a slight overshoot. Focus shows the ring colour.
+
+Line height and paragraph size are measured when the box resizes or a font loads, never while the pointer moves. The band and both shades are one element, so a frame writes one transform, and every ruler on the page shares one ticker that sleeps once the band has settled.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      description:
+        'The paragraph the ruler reads along. A short sample when left out.',
+    },
+    {
+      name: 'dim',
+      type: 'number',
+      default: '0.78',
+      description: 'How dark the lines outside the ruler get, from 0 to 1.',
+    },
+    {
+      name: 'span',
+      type: 'number',
+      default: '1',
+      description: 'Lines visible through the ruler.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

@@ -1,0 +1,80 @@
+---
+title: Marbled Paper
+description: Marbled endpaper drawn by a fragment shader, with bands of colour combed and folded into feathered loops, with veins where they meet. Move the pointer to swirl it.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import MarbledPaperDefaultReact from './examples/default.tsx'
+import MarbledPaperDefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import MarbledPaperPaletteReact from './examples/palette.tsx'
+import MarbledPaperPaletteSvelte from './examples/palette.svelte'
+import paletteReact from './examples/palette.tsx?raw'
+import paletteSvelte from './examples/palette.svelte?raw'
+
+<Preview labels={['Theme colours', 'Your palette']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <MarbledPaperDefaultReact slot="react" client:visible />
+    <MarbledPaperDefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={paletteReact} svelteCode={paletteSvelte}>
+    <MarbledPaperPaletteReact slot="react" client:visible />
+    <MarbledPaperPaletteSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the paper. Colours take any CSS colour, theme variables included, and follow a theme switch: the first is the ground, the next two are the bands, the last the veins. The paper drifts by itself and swirls around the pointer; set `interactive={false}` to turn that off. It pauses off screen and holds still under reduced motion; without WebGL 2 it falls back to the ground colour.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'colors',
+      type: 'string[]',
+      default:
+        '["var(--background)", "var(--foreground)", "var(--muted-foreground)", "var(--primary)"]',
+      description:
+        'Four colours: ground, two body colours, vein. Fewer repeat the last one.',
+    },
+    {
+      name: 'bands',
+      type: 'number',
+      default: '7',
+      description: 'Number of stripes across the sheet.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is a slow drift.',
+    },
+    {
+      name: 'swirl',
+      type: 'number',
+      default: '2.4',
+      description: 'Strength of the swirl under the pointer.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'Swirl the paper under the pointer.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description: 'Fraction of the device pixels to render.',
+    },
+  ]}
+/>

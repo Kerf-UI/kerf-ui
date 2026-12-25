@@ -1,0 +1,83 @@
+---
+title: Retro Grid
+description: A grid of lines receding to the horizon, drawn by a shader on Kerf's shader engine. It stops off screen and falls back to CSS without WebGL.
+category: effects
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Place it in a positioned parent: it fills the parent and fades into the theme's background at the bottom. Put your content above it with a `z-10` class. `color` takes any CSS colour, theme variables included, and follows a theme switch on its own.
+
+A single shader draws the lines, smoothing them where they get thin so they do not shimmer. The animation stops while the grid is off screen or when the visitor asks for reduced motion, and holds still on its first frame. If WebGL 2 is missing, a CSS grid with the same tilt and scroll takes over.
+
+`color` is read as an opaque colour: set the strength with `opacity`, not with an alpha channel.
+
+## Kerf's touch
+
+The grid runs on the [shader engine](/components/shader) that every shader in Kerf shares, and its lines take their colour from a theme token (`--muted-foreground`) through the same hidden probe as the other canvas components. It fades into `--background`, so it reads the same in light and dark and repaints on a theme switch.
+
+## Under the hood
+
+- One WebGL 2 context is shared with every other shader on the page, instead of one context per grid. Browsers drop the oldest past about 16, so a page of grids no longer goes blank.
+- No multisampling: the shader already smooths its own lines, so the MSAA buffer was pure cost.
+- The tilt's sine and cosine are computed once on the CPU, and the plane normal and the ray are no longer normalised for every pixel (the hit point is the same).
+- The window size is read when the window resizes, not on every frame, and the vertex buffer is gone (one triangle from the vertex id).
+- Without WebGL 2 the CSS fallback is unchanged. A lost context now keeps its last frame until the engine restores it, instead of switching to the CSS grid.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'angle',
+      type: 'number',
+      default: '65',
+      description: 'Tilt of the grid plane in degrees, from 1 to 89.',
+    },
+    {
+      name: 'cellSize',
+      type: 'number',
+      default: '60',
+      description: 'Side of one grid cell, in pixels.',
+    },
+    {
+      name: 'opacity',
+      type: 'number',
+      default: '0.5',
+      description: 'Opacity of the whole grid, from 0 to 1.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--muted-foreground)"',
+      description:
+        'Colour of the lines. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

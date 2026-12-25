@@ -1,0 +1,128 @@
+---
+title: Dia Text Reveal
+description: Text wiped in by a band of colour that sweeps across it, as in the Dia browser. Can rotate through several phrases.
+category: text
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ColorsReact from './examples/colors.tsx'
+import ColorsSvelte from './examples/colors.svelte'
+import colorsReact from './examples/colors.tsx?raw'
+import colorsSvelte from './examples/colors.svelte?raw'
+import RotatingReact from './examples/rotating.tsx'
+import RotatingSvelte from './examples/rotating.svelte'
+import rotatingReact from './examples/rotating.tsx?raw'
+import rotatingSvelte from './examples/rotating.svelte?raw'
+
+<Preview labels={['Default', 'Custom colours', 'Rotating']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={colorsReact} svelteCode={colorsSvelte}>
+    <ColorsReact slot="react" client:visible />
+    <ColorsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={rotatingReact} svelteCode={rotatingSvelte}>
+    <RotatingReact slot="react" client:visible />
+    <RotatingSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is an inline `span`, so it sits inside a heading or a sentence and takes the font of its parent. The text is real text, clipped to a moving gradient: it stays selectable and screen readers read it as usual. The sweep starts when the text scrolls into view.
+
+Pass an array and turn on `repeat` to cycle through phrases. After each sweep the width eases to the next phrase; set `fixedWidth` to hold the width of the longest one instead, which keeps the words around it from shifting.
+
+## Kerf's touch
+
+The band takes its colours from the Kerf theme (`highlight`, then `primary`, then `foreground`), so it reads in light and dark without any setting.
+
+## Under the hood
+
+The band is a CSS animation of one registered custom property: no script runs per frame, only the text is repainted (a gradient clipped to text cannot be composited, so it is not off the main thread). Measuring the phrases happens once, on an invisible clone, and again at most once per frame while the window resizes; the width of the longest phrase is computed once, not per swap. Under reduced motion the text is shown at once, in `textColor`. The default colours follow the theme: the band picks up `highlight` and `primary`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string | string[]',
+      description:
+        'The text to reveal. Several strings take turns when `repeat` is on.',
+    },
+    {
+      name: 'colors',
+      type: 'string[]',
+      default: "['var(--highlight)', 'var(--primary)', 'var(--foreground)']",
+      description: 'Colours of the band, left to right. Any CSS colour.',
+    },
+    {
+      name: 'textColor',
+      type: 'string',
+      default: "'var(--foreground)'",
+      description: 'Colour of the text once the band has passed.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '1.5',
+      description: 'Duration of one sweep, in seconds.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Delay before a sweep starts, in seconds.',
+    },
+    {
+      name: 'repeat',
+      type: 'boolean',
+      default: 'false',
+      description: 'Sweep again after each phrase and move on to the next one.',
+    },
+    {
+      name: 'repeatDelay',
+      type: 'number',
+      default: '0.5',
+      description: 'Pause between two sweeps when `repeat` is on, in seconds.',
+    },
+    {
+      name: 'startOnView',
+      type: 'boolean',
+      default: 'true',
+      description: 'Wait until the text is on screen before the first sweep.',
+    },
+    {
+      name: 'once',
+      type: 'boolean',
+      default: 'true',
+      description: 'Sweep only the first time the text comes into view.',
+    },
+    {
+      name: 'fixedWidth',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'With several phrases, use the width of the longest instead of animating the width.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

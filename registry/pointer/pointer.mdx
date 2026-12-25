@@ -1,0 +1,81 @@
+---
+title: Pointer
+description: Replaces the cursor with your own element while the pointer is over its parent. It pops in and out, and the native cursor comes back on destroy.
+category: effects
+tags: [pointer]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ColoredReact from './examples/colored.tsx'
+import ColoredSvelte from './examples/colored.svelte'
+import coloredReact from './examples/colored.tsx?raw'
+import coloredSvelte from './examples/colored.svelte?raw'
+import ShapeReact from './examples/shape.tsx'
+import ShapeSvelte from './examples/shape.svelte'
+import shapeReact from './examples/shape.tsx?raw'
+import shapeSvelte from './examples/shape.svelte?raw'
+import AnimatedReact from './examples/animated.tsx'
+import AnimatedSvelte from './examples/animated.svelte'
+import animatedReact from './examples/animated.tsx?raw'
+import animatedSvelte from './examples/animated.svelte?raw'
+
+<Preview labels={['Default', 'Coloured', 'Custom shape', 'Animated']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={coloredReact} svelteCode={coloredSvelte}>
+    <ColoredReact slot="react" client:visible />
+    <ColoredSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={shapeReact} svelteCode={shapeSvelte}>
+    <ShapeReact slot="react" client:visible />
+    <ShapeSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={animatedReact} svelteCode={animatedSvelte}>
+    <AnimatedReact slot="react" client:visible />
+    <AnimatedSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Place it inside the element it should cover. While the pointer is over that element, the native cursor is hidden (links and buttons included) and the pointer follows the mouse, popping in on entry and out on exit. Children replace the default arrow and are drawn centred on the pointer. The default arrow takes the text colour, so a `text-*` class recolours it.
+
+Unlike [Smooth Cursor](/components/smooth-cursor) it follows the mouse exactly, with no spring. It is off on touch screens and without a fine pointer, where the native cursor stays, and under reduced motion it appears without the pop. It is hidden from screen readers.
+
+### Kerf's touch
+
+The pop in uses Kerf's overshoot spring (`cubic-bezier(.3,1.5,.4,1)`), and pressing the mouse squeezes the pointer to 94%, as Kerf's buttons do.
+
+### Under the hood
+
+Pointer events only record the position; one shared `requestAnimationFrame` writes every moved cursor once per frame, so a high-rate mouse (1000 Hz) costs at most one style write per frame instead of one per event. The CSS zoom is read once on entry, not on every move, `data-active` is written only when it changes, and the position is a `translate3d` on its own compositor layer.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description:
+        'A custom pointer. A snippet in Svelte. The default is an arrow.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the pointer’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

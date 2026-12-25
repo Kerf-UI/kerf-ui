@@ -1,0 +1,141 @@
+---
+title: Upload Button
+description: An upload button that morphs through the whole job. It opens the file picker, widens into a file chip with a progress ring, closes the ring into a check, and keeps a small × to clear it.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import FailureReact from './examples/failure.tsx'
+import FailureSvelte from './examples/failure.svelte'
+import failureReact from './examples/failure.tsx?raw'
+import failureSvelte from './examples/failure.svelte?raw'
+import CompactReact from './examples/compact.tsx'
+import CompactSvelte from './examples/compact.svelte'
+import compactReact from './examples/compact.tsx?raw'
+import compactSvelte from './examples/compact.svelte?raw'
+
+<Preview labels={['Upload', 'Failure and retry', 'Compact']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={failureReact} svelteCode={failureSvelte}>
+    <FailureReact slot="react" client:visible />
+    <FailureSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={compactReact} svelteCode={compactSvelte}>
+    <CompactReact slot="react" client:visible />
+    <CompactSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pressing the button opens the browser's file picker, filtered by `accept`. A file can also be dropped on the button: it swells and says "Drop to upload". Either way the pill widens into a chip with the file's icon and a short name, and a progress ring at its end.
+
+Pass `action`, a function that receives the `File`, a `report` callback and an `AbortSignal`. Call `report(0.42)` as bytes leave and the ring follows; resolve means uploaded, reject means failed, and the message of the error becomes the line under the button. The ring then closes into a check. On failure the pill shakes and a press retries the same file. The small × clears the file, or cancels the upload while it runs (the signal is aborted). A dropped file that does not match `accept` or `maxSize` fails the same way without calling `action`.
+
+Without `action` it runs a demo upload. `sample` adds a "Try with a sample" button that feeds a fake file in, which is handy for docs and screenshots, and `autoplay` does the same while nobody is on it. Under reduced motion the spring, the swell and the shake are dropped; the colours, the ring and the icons still change.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'action',
+      type: '(file: File, report: (progress: number) => void, signal: AbortSignal) => Promise<unknown>',
+      description:
+        'Runs once a file is chosen. Call report with a number from 0 to 1. Resolve is a success, reject is a failure. Without it the button runs a demo.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Upload file"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'meta',
+      type: 'string',
+      default: '"PNG, JPG or PDF · up to 10 MB"',
+      description: 'The line under the button while it is idle.',
+    },
+    {
+      name: 'accept',
+      type: 'string',
+      default: '""',
+      description:
+        'Which files the picker offers and a drop accepts, as on `<input accept>`. Empty means anything.',
+    },
+    {
+      name: 'maxSize',
+      type: 'number',
+      default: '0',
+      description: 'The largest file in bytes. 0 means no limit.',
+    },
+    {
+      name: 'sample',
+      type: '{ name: string; size?: number; type?: string }',
+      description:
+        'Adds a "Try with a sample" button that feeds a fake file in.',
+    },
+    {
+      name: 'onClear',
+      type: '() => void',
+      description: 'Called after the × cleared the file.',
+    },
+    {
+      name: 'variant',
+      type: '"primary" | "secondary"',
+      default: '"primary"',
+      description:
+        'The idle colour. Success is always green and failure is destructive.',
+    },
+    {
+      name: 'size',
+      type: '"md" | "sm"',
+      default: '"md"',
+      description: 'A 56px pill, or a compact 40px one.',
+    },
+    {
+      name: 'resetAfter',
+      type: 'number',
+      default: '0',
+      description:
+        'Clears the file this many milliseconds after a success. 0 keeps it.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Feeds the sample in while nobody is on it. Stops when a pointer or the keyboard arrives, pauses off screen, never runs under reduced motion.',
+    },
+    {
+      name: 'fail',
+      type: '"alternate" | "never" | "always"',
+      default: '"never"',
+      description: 'Demo only: which tries fail.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '2800',
+      description:
+        'Demo only: how long the fake upload takes, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

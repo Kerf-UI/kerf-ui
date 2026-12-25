@@ -1,0 +1,104 @@
+---
+title: Floating 3D Particles
+description: A cloud of particles that rotates in perspective and drifts upward, drawn on a canvas. It stays behind your content and stops off screen.
+category: effects
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import HeroReact from './examples/hero.tsx'
+import HeroSvelte from './examples/hero.svelte'
+import heroReact from './examples/hero.tsx?raw'
+import heroSvelte from './examples/hero.svelte?raw'
+import DenseReact from './examples/dense.tsx'
+import DenseSvelte from './examples/dense.svelte'
+import denseReact from './examples/dense.tsx?raw'
+import denseSvelte from './examples/dense.svelte?raw'
+
+<Preview labels={['Hero', 'Dense, accent']}>
+  <Variant reactCode={heroReact} svelteCode={heroSvelte}>
+    <HeroReact slot="react" client:visible />
+    <HeroSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={denseReact} svelteCode={denseSvelte}>
+    <DenseReact slot="react" client:visible />
+    <DenseSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It fills its parent, which needs `position: relative`, and ignores the pointer, so content above it stays clickable (give that content `position: relative` and a `z-index`). `color` takes any CSS colour, theme variables included, and follows a theme switch on its own. On a screen narrower than 768 px it draws 20 % of `quantity`.
+
+The cloud is projected with a simple perspective, so `depth` goes from a flat field to a strong near and far effect. The animation stops while the box is off screen. With reduced motion a single still frame is drawn. The canvas is hidden from screen readers.
+
+## Kerf's touch
+
+A few particles (3 % by default, the `accent` prop) are drawn in Kerf red, the one point of attention in an otherwise neutral cloud. Colours come from the theme, so light and dark both read well.
+
+## Under the hood
+
+Particles live in typed arrays and are grouped by opacity level, so a frame is at most 16 fills instead of one path per particle, and nothing is allocated while it runs. One shared animation loop drives every cloud on the page; it sleeps off screen and in hidden tabs. The pixel ratio is capped at 2 (1.5 above 600 particles).
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'quantity',
+      type: 'number',
+      default: '400',
+      description: 'Number of particles on a desktop screen.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"currentColor"',
+      description: 'Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '5',
+      description: 'Mean radius in pixels. Each particle is within 40 % of it.',
+    },
+    {
+      name: 'opacity',
+      type: 'number',
+      default: '0.3',
+      description:
+        'Mean opacity from 0 to 1. Each particle is within 0.2 of it.',
+    },
+    {
+      name: 'drift',
+      type: 'number',
+      default: '0.8',
+      description:
+        'Vertical speed in pixels per frame at 60 fps. Positive rises, negative sinks.',
+    },
+    {
+      name: 'depth',
+      type: 'number',
+      default: '0.5',
+      description: 'Depth from 0 (flat) to 1 (strong perspective).',
+    },
+    {
+      name: 'accent',
+      type: 'number',
+      default: '0.03',
+      description:
+        'Share of the particles, from 0 to 1, drawn in Kerf red (`var(--primary)`). Set 0 to keep them all in `color`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

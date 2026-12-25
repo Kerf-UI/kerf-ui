@@ -1,0 +1,62 @@
+---
+title: Ripple Button
+description: A button that sends a ripple out from the point you click. It keeps no state, because each ripple removes itself.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a `<button>`: every button attribute and event works, and `onclick` still runs. A click adds one element to the button, a CSS animation grows and fades it, and it is removed when the animation ends. The pill is the theme's primary colour, with a spring on hover and press; the ripple is a translucent tint of its text colour, unless you pass `rippleColor`. Nothing is added for visitors who ask for reduced motion.
+
+## Kerf's touch
+
+Same spring and press scale as Deploy Button, on the theme's primary; no new decoration.
+
+## Under the hood
+
+A ripple animates `transform` and `opacity` only and removes itself when it ends. The reduced-motion query is read once for the whole page instead of on every click.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'rippleColor',
+      type: 'string',
+      default:
+        '"color-mix(in srgb, var(--primary-foreground) 32%, transparent)"',
+      description: 'Colour of the ripple, any CSS colour.',
+    },
+    {
+      name: 'duration',
+      type: 'string',
+      default: '"600ms"',
+      description: 'Time the ripple takes to grow and fade.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

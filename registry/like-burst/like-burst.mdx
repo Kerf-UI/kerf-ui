@@ -1,0 +1,83 @@
+---
+title: Like Burst
+description: A like button with a count. The heart pops, sparks fly and the count rolls like an odometer, all painted straight to the DOM.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a toggle `<button>`: `aria-pressed` follows the state and the label carries the current count. Press it and the heart squashes and pops, a ring and a spray of sparks in `tone` fly out, and the count rolls up. Unliking drains the fill and rolls the count down, quietly. `onChange` receives `true` or `false` on every press.
+
+While nobody is on it, it likes and unlikes itself, silently and without calling `onChange`; set `autoplay` to `false` in your app. The sound is a synthesised pop, made on the first press and muted by `<html data-kerf-mute="1">`. Under reduced motion the fill fades and the number changes in place.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'count',
+      type: 'number',
+      default: '1289',
+      description: 'Likes from everyone else. Yours is added on top.',
+    },
+    {
+      name: 'defaultLiked',
+      type: 'boolean',
+      default: 'false',
+      description: 'Whether you already like it when it mounts.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Colour of the heart, the ring and the sparks.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Like"',
+      description:
+        'What the button does. Screen readers read it with the count.',
+    },
+    {
+      name: 'onChange',
+      type: '(liked: boolean) => void',
+      description: 'Called with true or false on every press.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description: 'Likes and unlikes itself, silently, while nobody is on it.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description: 'A soft pop on like and a quiet tick on unlike.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

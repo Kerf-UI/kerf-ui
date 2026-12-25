@@ -1,0 +1,84 @@
+---
+title: Backlight
+description: Lights an image, a video or an SVG from behind with a blurred, over-saturated copy of itself.
+category: surfaces
+tags: [media, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ImageReact from './examples/image.tsx'
+import ImageSvelte from './examples/image.svelte'
+import imageReact from './examples/image.tsx?raw'
+import imageSvelte from './examples/image.svelte?raw'
+import VideoReact from './examples/video.tsx'
+import VideoSvelte from './examples/video.svelte'
+import videoReact from './examples/video.tsx?raw'
+import videoSvelte from './examples/video.svelte?raw'
+import SvgReact from './examples/svg.tsx'
+import SvgSvelte from './examples/svg.svelte'
+import svgReact from './examples/svg.tsx?raw'
+import svgSvelte from './examples/svg.svelte?raw'
+
+<Preview labels={['Image', 'Video', 'SVG']}>
+  <Variant reactCode={imageReact} svelteCode={imageSvelte}>
+    <ImageReact slot="react" />
+    <ImageSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={videoReact} svelteCode={videoSvelte}>
+    <VideoReact slot="react" />
+    <VideoSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={svgReact} svelteCode={svgSvelte}>
+    <SvgReact slot="react" />
+    <SvgSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap one element. It paints a blurred, more saturated copy of its content behind it, so the colours of the content spill past its edges. It is an SVG filter, so it works on anything the browser can draw: pictures, videos, inline SVG, even HTML.
+
+The glow is cut off at the edge of the filter region, which is half the content's size on every side. Give a very small element with a large `blur` some breathing room, or lower the blur.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'blur',
+      type: 'number',
+      default: '24',
+      description: 'Blur radius of the glow, in pixels.',
+    },
+    {
+      name: 'saturation',
+      type: 'number',
+      default: '3',
+      description:
+        'How much more vivid the glow is than the content. 1 keeps the colours as they are.',
+    },
+    {
+      name: 'glow',
+      type: 'number',
+      default: '0.9',
+      description:
+        'Opacity of the glow, from 0 to 1. Lower it on light themes if it feels heavy.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the wrapper. React uses className.',
+    },
+  ]}
+/>
+
+### Kerf's touch
+
+None on purpose: the glow is the content's own colours, so it follows the picture and needs no theme token. Lower `glow` on light themes, where a strong halo feels heavy.
+
+### Under the hood
+
+It stays pure CSS and SVG, with no script. The glow costs one blur of the content's box plus the filter margin, and that cost is paid again on every frame of a video, so for video keep `blur` moderate. The filter is declared once per instance with a unique id and the wrapper is style-contained. No API change.

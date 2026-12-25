@@ -1,0 +1,79 @@
+---
+title: Interactive Grid Pattern
+description: A grid whose squares light up under the pointer and fade out slowly. Pure CSS hover, so it keeps no state and runs no JavaScript.
+category: effects
+tags: [hover, background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import SmallCellsReact from './examples/small-cells.tsx'
+import SmallCellsSvelte from './examples/small-cells.svelte'
+import smallCellsReact from './examples/small-cells.tsx?raw'
+import smallCellsSvelte from './examples/small-cells.svelte?raw'
+
+<Preview labels={['Skewed', 'Small cells']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={smallCellsReact} svelteCode={smallCellsSvelte}>
+    <SmallCellsReact slot="react" />
+    <SmallCellsSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element. Each square fills in 100 ms when the pointer enters and fades out over a second after it leaves, both done by CSS `:hover` and a transition. The markup is static, so it renders on the server and nothing re-renders while you move the pointer.
+
+`squaresClassName` styles every square, for example `hover:fill-primary` for another hover colour. The grid has a fixed size of `squares` times the cell size and does not stretch, so make `squares` large enough to cover the area.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'width',
+      type: 'number',
+      default: '40',
+      description: 'Width of one square in pixels.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '40',
+      description: 'Height of one square in pixels.',
+    },
+    {
+      name: 'squares',
+      type: '[number, number]',
+      default: '[24, 24]',
+      description: 'Number of squares across and down, as [columns, rows].',
+    },
+    {
+      name: 'squaresClassName',
+      type: 'string',
+      description:
+        'Classes added to every square, such as `hover:fill-primary`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The square under the pointer fills with the theme's red (`hover:fill-primary/20`): the one thing in the grid that means "here". It was a muted grey before; pass `squaresClassName="hover:fill-muted-foreground/30"` to get that back. The transition now animates `fill` only instead of every property, across all 576 default squares, and is also `contain: paint`, so the browser repaints only this layer and never lets it spill over its neighbours.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

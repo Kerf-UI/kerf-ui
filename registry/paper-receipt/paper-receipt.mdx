@@ -1,0 +1,101 @@
+---
+title: Paper Receipt
+description: An order confirmation printed on a crumpled thermal slip. It peeks out torn at the bottom, unrolls when pressed, then sways gently on its fold.
+category: data-display
+tags: [click, hover]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CustomReact from './examples/custom.tsx'
+import CustomSvelte from './examples/custom.svelte'
+import customReact from './examples/custom.tsx?raw'
+import customSvelte from './examples/custom.svelte?raw'
+
+<Preview labels={['Default', 'Your order, open']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" client:visible />
+    <CustomSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Closed, the slip shows its top edge and slides out a little more under the pointer. Pressed, it unrolls to its full length and starts to sway; pressed again, it eases back and rolls up. Subtotal, tax and total are worked out from `items`. The QR code and the barcode are drawn from `seed`: they look the part but encode nothing. The paper stays white in every theme, as thermal paper does. Under reduced motion it opens at once and only tilts.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'store',
+      type: 'string',
+      default: '"LITEN MART"',
+      description: 'Printed at the top.',
+    },
+    {
+      name: 'address',
+      type: 'string',
+      default: '"124 DEPTH AVE, DAYLIGHT CITY"',
+      description: 'Under the store name.',
+    },
+    {
+      name: 'date',
+      type: 'string',
+      default: '"2026-07-04 12:42"',
+      description: 'Left of the order line.',
+    },
+    {
+      name: 'orderId',
+      type: 'string',
+      default: '"#A-0042"',
+      description: 'Right of the order line.',
+    },
+    {
+      name: 'items',
+      type: '{ name: string; price: number }[]',
+      default: 'five groceries',
+      description: 'One line each.',
+    },
+    {
+      name: 'taxRate',
+      type: 'number',
+      default: '0.08',
+      description: '0.08 is 8 %.',
+    },
+    {
+      name: 'currency',
+      type: 'string',
+      default: '"$"',
+      description: 'Put before every amount.',
+    },
+    {
+      name: 'accent',
+      type: 'string',
+      default: '"var(--ring)"',
+      description: 'Colour of the focus ring.',
+    },
+    {
+      name: 'seed',
+      type: 'number',
+      default: '7',
+      description: 'Draws the QR code and the barcode.',
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      default: 'false',
+      description: 'Start unrolled.',
+    },
+  ]}
+/>

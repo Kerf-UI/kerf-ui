@@ -1,0 +1,154 @@
+---
+title: Typing Animation
+description: Text typed one character at a time, with a CSS cursor. Give it several words and it types, pauses and deletes them in a loop.
+category: text
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import SingleReact from './examples/single.tsx'
+import SingleSvelte from './examples/single.svelte'
+import singleReact from './examples/single.tsx?raw'
+import singleSvelte from './examples/single.svelte?raw'
+import WordsReact from './examples/words.tsx'
+import WordsSvelte from './examples/words.svelte'
+import wordsReact from './examples/words.tsx?raw'
+import wordsSvelte from './examples/words.svelte?raw'
+import CursorsReact from './examples/cursors.tsx'
+import CursorsSvelte from './examples/cursors.svelte'
+import cursorsReact from './examples/cursors.tsx?raw'
+import cursorsSvelte from './examples/cursors.svelte?raw'
+import OnViewReact from './examples/on-view.tsx'
+import OnViewSvelte from './examples/on-view.svelte'
+import onViewReact from './examples/on-view.tsx?raw'
+import onViewSvelte from './examples/on-view.svelte?raw'
+
+<Preview
+  labels={['Single text', 'Multiple words', 'Cursor styles', 'Start on view']}
+>
+  <Variant reactCode={singleReact} svelteCode={singleSvelte}>
+    <SingleReact slot="react" client:visible />
+    <SingleSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={wordsReact} svelteCode={wordsSvelte}>
+    <WordsReact slot="react" client:visible />
+    <WordsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={cursorsReact} svelteCode={cursorsSvelte}>
+    <CursorsReact slot="react" client:visible />
+    <CursorsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={onViewReact} svelteCode={onViewSvelte}>
+    <OnViewReact slot="react" client:visible />
+    <OnViewSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass one text as the content (the `text` prop in Svelte), or a list with `words`. With several words each one is typed, held for `pauseDelay`, deleted, and the next one follows. The last word stays unless `loop` is set.
+
+The cursor is drawn in CSS: solid while it types, blinking while it waits, gone when the text is done. It is Kerf red (`--primary`); set `--kerf-ty-cursor` in a class to change it, for example `[--kerf-ty-cursor:currentColor]` to follow the text. Screen readers get the full text at once, not the letters as they appear. Under reduced motion the first word is shown in full, with no cursor.
+
+The animation waits for the text to scroll into view, and pauses while it is off screen or the tab is hidden.
+
+## Kerf's touch
+
+The cursor is the one thing on the line that means "now", so it is the one red element: it springs in and out on Kerf's overshoot curve and shrinks away when the text is done. **Change from the first version:** the cursor used to take the text colour; use `--kerf-ty-cursor` to get that back.
+
+## Under the hood
+
+Typing is a timer, not a frame loop, so there is nothing to tick. The work per letter is one write to a single text node that lives as long as the component (no text node, array or joined string is created per step). Words are cut into letters once, by a cache shared by every instance, instead of at every loop. The timer stops when the text leaves the screen or the tab is hidden, and resumes from the same letter.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'string',
+      description:
+        'A single text to type. Named `text` in Svelte, where `children` is for snippets.',
+    },
+    {
+      name: 'words',
+      type: 'string[]',
+      description:
+        'Several texts, typed and deleted one after the other. Takes over from `children`.',
+    },
+    {
+      name: 'as',
+      type: '"span" | "p" | "div" | "h1" … "h6" | "li"',
+      default: '"span"',
+      description: 'The element to render.',
+    },
+    {
+      name: 'typeSpeed',
+      type: 'number',
+      default: '80',
+      description: 'Time to type one character, in milliseconds.',
+    },
+    {
+      name: 'deleteSpeed',
+      type: 'number',
+      description:
+        'Time to delete one character, in milliseconds. Half of `typeSpeed` by default.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Wait before typing starts, in milliseconds.',
+    },
+    {
+      name: 'pauseDelay',
+      type: 'number',
+      default: '1500',
+      description:
+        'Time a finished word stays before it is deleted, in milliseconds.',
+    },
+    {
+      name: 'loop',
+      type: 'boolean',
+      default: 'false',
+      description: 'Start over after the last word instead of stopping on it.',
+    },
+    {
+      name: 'startOnView',
+      type: 'boolean',
+      default: 'true',
+      description: 'Wait for the text to scroll into view.',
+    },
+    {
+      name: 'showCursor',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the cursor.',
+    },
+    {
+      name: 'blinkCursor',
+      type: 'boolean',
+      default: 'true',
+      description: 'Blink the cursor while nothing is typed.',
+    },
+    {
+      name: 'cursorStyle',
+      type: '"line" | "block" | "underscore"',
+      default: '"line"',
+      description: 'Shape of the cursor.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

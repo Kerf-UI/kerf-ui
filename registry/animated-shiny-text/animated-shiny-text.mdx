@@ -1,0 +1,63 @@
+---
+title: Animated Shiny Text
+description: Muted text with a band of light that sweeps across now and then. Pure CSS, good for badges and announcements.
+category: text
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview labels={['Announcement badge']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it around a short label. The text is the theme's muted foreground; the band of light is its foreground, so it reads on a dark theme and a light one. Pass `shineColor` to change the band, and set the `--kerf-base` custom property (a class like `[--kerf-base:var(--primary)]` does it) to change the text.
+
+The sweep is a CSS animation, with no JavaScript at runtime. It runs for about a third of an 8 second loop and rests the rest of the time. For visitors who ask for reduced motion, the text stays still.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'shimmerWidth',
+      type: 'number',
+      default: '120',
+      description: 'Width of the band of light, in pixels.',
+    },
+    {
+      name: 'shineColor',
+      type: 'string',
+      default: "'var(--foreground)'",
+      description: 'Colour of the band of light, any CSS colour.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The text is `--muted-foreground` and the band is `--foreground`, so it reads on both themes. The look is unchanged.
+
+## Under the hood
+
+No JavaScript. The muted fill is now the background colour instead of a second gradient layer, so the sweep animates a single background layer instead of two, with the same result on screen. Under reduced motion the animation is off.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

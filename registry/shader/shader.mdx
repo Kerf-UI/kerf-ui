@@ -1,0 +1,126 @@
+---
+title: Shader
+description: Runs your own GLSL fragment shader over an element. It sizes the canvas, feeds time, pointer, colours and images, pauses off screen and respects reduced motion. Every shader in this category is built on it.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Write GLSL ES 3.00 without the `#version` line and set `fragColor`. These are declared for you:
+
+| Uniform       | Type    | Value                                                                                                      |
+| ------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `uResolution` | `vec2`  | Size of the drawing buffer, in device pixels.                                                              |
+| `uTime`       | `float` | Seconds since the start, times `speed`.                                                                    |
+| `uPixelRatio` | `float` | Drawing-buffer pixels per CSS pixel.                                                                       |
+| `uPointer`    | `vec3`  | With `pointer`: x and y in device pixels from the bottom left, z from 0 to 1 while the pointer is over it. |
+
+Declare the rest yourself and pass their values by name. `uniforms` takes numbers and arrays; the GLSL type is read from the compiled shader, so `[1, 2]` fills a `vec2`, an `ivec2` or a `vec2[]`. `colors` takes any CSS colour as a `vec3`, theme variables included, and follows a theme switch. `textures` fills `sampler2D` uniforms from an image URL or a canvas; declare a `vec2` named after the sampler with `Size` at the end to get its size, which stays `(0, 0)` until it has loaded.
+
+Children sit above the canvas, or below it with `overlay`. The shader pauses off screen and shows one frame at the `still` time under reduced motion. Turn `animate` off for a still image that only redraws when a prop changes, and use `frame` to change uniforms every frame from JavaScript. `onLoad` gets a handle whose `toDataURL()` saves the current frame.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'fragment',
+      type: 'string',
+      description: 'The fragment shader, without the `#version` line.',
+    },
+    {
+      name: 'uniforms',
+      type: 'Record<string, number | boolean | number[]>',
+      description: 'Uniform values by name.',
+    },
+    {
+      name: 'colors',
+      type: 'Record<string, string>',
+      description: 'CSS colours as `vec3` uniforms.',
+    },
+    {
+      name: 'textures',
+      type: 'Record<string, string | TexImageSource>',
+      description:
+        'Images or canvases for `sampler2D` uniforms. Remote images must allow CORS.',
+    },
+    {
+      name: 'animate',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Draw every frame. Off, it draws only when something changes.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: 'Multiplies `uTime`.',
+    },
+    {
+      name: 'still',
+      type: 'number',
+      default: '10',
+      description: 'The time shown under reduced motion.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description: 'Fraction of the device pixels to render, from 0.25 to 1.',
+    },
+    {
+      name: 'pointer',
+      type: 'boolean',
+      default: 'false',
+      description: 'Track the pointer into `uPointer`.',
+    },
+    {
+      name: 'overlay',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Draw a transparent canvas above the children instead of behind them.',
+    },
+    {
+      name: 'fallback',
+      type: 'string',
+      description: 'CSS background used when WebGL 2 is not available.',
+    },
+    {
+      name: 'frame',
+      type: '(frame: ShaderFrame) => boolean | void',
+      description:
+        'Runs before each frame with `set(name, value)` and `texture(name, source)`. Return true to ask for another frame.',
+    },
+    {
+      name: 'onLoad',
+      type: '(shader: ShaderHandle) => void',
+      description:
+        'Called once the program is compiled and every image has loaded.',
+    },
+    {
+      name: 'onError',
+      type: "(reason: 'webgl' | 'compile' | 'image' | 'lost', detail?: string) => void",
+      description:
+        'WebGL 2 is missing, the shader did not compile, an image failed or the GPU dropped the context.',
+    },
+  ]}
+/>

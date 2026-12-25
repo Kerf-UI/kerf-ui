@@ -1,0 +1,125 @@
+---
+title: Dot Pattern
+description: A field of dots behind your content. The still pattern is one SVG tile, so it costs no JavaScript. The glow mode draws on a canvas and stops off screen.
+category: patterns
+tags: [background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import LinearFadeReact from './examples/linear-fade.tsx'
+import LinearFadeSvelte from './examples/linear-fade.svelte'
+import linearFadeReact from './examples/linear-fade.tsx?raw'
+import linearFadeSvelte from './examples/linear-fade.svelte?raw'
+import GlowReact from './examples/glow.tsx'
+import GlowSvelte from './examples/glow.svelte'
+import glowReact from './examples/glow.tsx?raw'
+import glowSvelte from './examples/glow.svelte?raw'
+
+<Preview labels={['Radial fade', 'Linear fade', 'Glow']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={linearFadeReact} svelteCode={linearFadeSvelte}>
+    <LinearFadeReact slot="react" />
+    <LinearFadeSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={glowReact} svelteCode={glowSvelte}>
+    <GlowReact slot="react" client:visible />
+    <GlowSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element. The dots take their colour from the text colour, so a theme colour or an opacity is one `text-*` class away. Fade it out with a CSS mask, as in the examples.
+
+The still pattern is a single circle repeated by an SVG pattern, however large the area. With `glow`, each dot pulses with its own random timing on one canvas. It stops while off screen and stays still when the visitor asks for reduced motion.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'width',
+      type: 'number',
+      default: '16',
+      description: 'Horizontal spacing between dots, in pixels.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '16',
+      description: 'Vertical spacing between dots, in pixels.',
+    },
+    {
+      name: 'x',
+      type: 'number',
+      default: '0',
+      description: 'Horizontal offset of the whole pattern.',
+    },
+    {
+      name: 'y',
+      type: 'number',
+      default: '0',
+      description: 'Vertical offset of the whole pattern.',
+    },
+    {
+      name: 'cx',
+      type: 'number',
+      default: '1',
+      description: 'Horizontal offset of a dot inside its cell.',
+    },
+    {
+      name: 'cy',
+      type: 'number',
+      default: '1',
+      description: 'Vertical offset of a dot inside its cell.',
+    },
+    {
+      name: 'cr',
+      type: 'number',
+      default: '1',
+      description: 'Radius of a dot.',
+    },
+    {
+      name: 'glow',
+      type: 'boolean',
+      default: 'false',
+      description: 'Dots pulse in opacity and size with random timing.',
+    },
+    {
+      name: 'accent',
+      type: 'number',
+      default: '0.03',
+      description:
+        'With `glow`: the share of dots, from 0 to 1, that glow in the primary colour instead of the ink. New prop; `0` gives the previous look.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+In glow mode, about one dot in thirty glows in the primary colour and swells a little further than the rest: the one place the pattern says "look here". Everything else is ink from the theme, light or dark. Set `accent={0}` for plain ink.
+
+## Under the hood
+
+- One shared animation loop drives every glowing pattern on the page, instead of one per instance. It stops when none is on screen and while the tab is hidden.
+- The dot sprites are drawn once per colour and size and shared by all instances; a theme switch only adds a couple of entries.
+- Dot positions and timings live in typed arrays, and the frame loop allocates nothing.
+- The canvas is sized on resize only, with the pixel ratio capped at 2. The easing is a lookup table sampled once for the module.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

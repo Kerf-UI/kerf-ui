@@ -1,0 +1,115 @@
+---
+title: Hexagon Pattern
+description: A honeycomb of thin outlines behind your content, with hexagons you can fill. Pure SVG, so it costs no JavaScript.
+category: patterns
+tags: [background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import LinearFadeReact from './examples/linear-fade.tsx'
+import LinearFadeSvelte from './examples/linear-fade.svelte'
+import linearFadeReact from './examples/linear-fade.tsx?raw'
+import linearFadeSvelte from './examples/linear-fade.svelte?raw'
+import DashedReact from './examples/dashed.tsx'
+import DashedSvelte from './examples/dashed.svelte'
+import dashedReact from './examples/dashed.tsx?raw'
+import dashedSvelte from './examples/dashed.svelte?raw'
+import SpacingReact from './examples/spacing.tsx'
+import SpacingSvelte from './examples/spacing.svelte'
+import spacingReact from './examples/spacing.tsx?raw'
+import spacingSvelte from './examples/spacing.svelte?raw'
+
+<Preview labels={['Filled cells', 'Linear fade', 'Dashed', 'Spacing']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={linearFadeReact} svelteCode={linearFadeSvelte}>
+    <LinearFadeReact slot="react" />
+    <LinearFadeSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={dashedReact} svelteCode={dashedSvelte}>
+    <DashedReact slot="react" />
+    <DashedSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={spacingReact} svelteCode={spacingSvelte}>
+    <SpacingReact slot="react" />
+    <SpacingSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it inside any element with `position: relative`: it fills that element. The outlines and the filled hexagons take `fill-*` and `stroke-*` classes, so a theme colour or an opacity is one class away. Fade it out with a CSS mask, as in the examples.
+
+One hexagon tile is repeated by an SVG pattern, and every filled hexagon goes into a single path. The geometry is worked out once per set of props.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'radius',
+      type: 'number',
+      default: '40',
+      description: 'Radius of a hexagon, centre to vertex, in pixels.',
+    },
+    {
+      name: 'gap',
+      type: 'number',
+      default: '0',
+      description:
+        'Space between neighbouring hexagons. The radius stays the same.',
+    },
+    {
+      name: 'x',
+      type: 'number',
+      default: '-1',
+      description: 'Horizontal offset of the pattern.',
+    },
+    {
+      name: 'y',
+      type: 'number',
+      default: '-1',
+      description: 'Vertical offset of the pattern.',
+    },
+    {
+      name: 'direction',
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description:
+        'Flat-top hexagons ("horizontal") or pointy-top ones ("vertical").',
+    },
+    {
+      name: 'strokeDasharray',
+      type: 'string',
+      default: '"0"',
+      description:
+        'Dash pattern for the outlines, such as "4 2". Shared edges are drawn once.',
+    },
+    {
+      name: 'hexagons',
+      type: '[number, number][]',
+      description: 'Hexagons to fill, as [column, row].',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+Nothing is added on purpose: the honeycomb stays the theme's muted ink and Kerf's red is kept for the one element that needs attention. It is also `contain: paint`, so the browser repaints only this layer and never lets it spill over its neighbours.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

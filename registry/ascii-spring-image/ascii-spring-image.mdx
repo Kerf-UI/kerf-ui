@@ -1,0 +1,99 @@
+---
+title: ASCII Spring Image
+description: A picture redrawn in characters that spring away from the pointer and ripple outward on a click.
+category: effects
+tags: [pointer, click, canvas, media]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import SourceReact from './examples/source-colors.tsx'
+import SourceSvelte from './examples/source-colors.svelte'
+import sourceReact from './examples/source-colors.tsx?raw'
+import sourceSvelte from './examples/source-colors.svelte?raw'
+
+<Preview labels={['Planet', 'Source colours']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={sourceReact} svelteCode={sourceSvelte}>
+    <SourceReact slot="react" client:visible />
+    <SourceSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Leave `src` out for the built-in planet, or pass the URL of an image served with CORS headers (or from your own origin). Each character cell is sampled from the picture and picked from `ramp` by its tone. In `mono` the ink is the theme foreground and follows a light or dark switch; in `source` every character keeps the colour of the picture under it.
+
+Move the pointer over the picture and the characters spring away, then settle back. A click sends a ring across it. The animation stops while the picture is off screen, and nothing moves under reduced motion. The box is sized by `aspectRatio`, so give it a width.
+
+### What is Kerf's
+
+The glyphs nearest the pointer, and the ones a click's ring passes over, warm to the theme's red for a moment and cool back. In `source` they turn to solid red while they move. Red is only ever the glyph that is being touched.
+
+### Cost
+
+The picture at rest is drawn once. A frame copies it and redraws only the glyphs that are away from home, usually a few hundred of the thousands, so the cost follows what moves. One animation loop serves every picture on the page and stops when nothing moves. The loop allocates nothing, the glyph atlas is shared by pictures with the same ramp and size, and a picture off screen or under reduced motion is left alone.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      description:
+        'Image URL. A built-in painting of a ringed planet when left out.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      description: 'Accessible label of the picture.',
+    },
+    {
+      name: 'ramp',
+      type: 'string',
+      default: '" .:-=+*#%@"',
+      description: 'Characters from the emptiest to the densest.',
+    },
+    {
+      name: 'cellSize',
+      type: 'number',
+      default: '12',
+      description: 'Height of one character cell, in pixels.',
+    },
+    {
+      name: 'color',
+      type: '"mono" | "source"',
+      default: '"mono"',
+      description: 'Theme foreground, or the colours of the picture.',
+    },
+    {
+      name: 'ripple',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Characters spring away from the pointer and ripple on click.',
+    },
+    {
+      name: 'aspectRatio',
+      type: 'string',
+      default: '"4 / 3"',
+      description: 'CSS aspect ratio of the box.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

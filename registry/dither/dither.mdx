@@ -1,0 +1,174 @@
+---
+title: Dither
+description: An ordered dither in crisp square dots, over a built-in pattern, an image or your own shader. Every Dither on a page shares one WebGL context.
+category: effects
+tags: [background, media, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import HorizonReact from './examples/horizon.tsx'
+import HorizonSvelte from './examples/horizon.svelte'
+import horizonReact from './examples/horizon.tsx?raw'
+import horizonSvelte from './examples/horizon.svelte?raw'
+import CardsReact from './examples/cards.tsx'
+import CardsSvelte from './examples/cards.svelte'
+import cardsReact from './examples/cards.tsx?raw'
+import cardsSvelte from './examples/cards.svelte?raw'
+import PointerReact from './examples/pointer.tsx'
+import PointerSvelte from './examples/pointer.svelte'
+import pointerReact from './examples/pointer.tsx?raw'
+import pointerSvelte from './examples/pointer.svelte?raw'
+import TextReact from './examples/text.tsx'
+import TextSvelte from './examples/text.svelte'
+import textReact from './examples/text.tsx?raw'
+import textSvelte from './examples/text.svelte?raw'
+import ImageReact from './examples/image.tsx'
+import ImageSvelte from './examples/image.svelte'
+import imageReact from './examples/image.tsx?raw'
+import imageSvelte from './examples/image.svelte?raw'
+import ShaderReact from './examples/shader.tsx'
+import ShaderSvelte from './examples/shader.svelte'
+import shaderReact from './examples/shader.tsx?raw'
+import shaderSvelte from './examples/shader.svelte?raw'
+import PatternsReact from './examples/patterns.tsx'
+import PatternsSvelte from './examples/patterns.svelte'
+import patternsReact from './examples/patterns.tsx?raw'
+import patternsSvelte from './examples/patterns.svelte?raw'
+
+<Preview
+  labels={[
+    'Horizon',
+    'Cards',
+    'Pointer',
+    'Text',
+    'Image',
+    'Custom shader',
+    'All patterns',
+  ]}
+>
+  <Variant reactCode={horizonReact} svelteCode={horizonSvelte}>
+    <HorizonReact slot="react" client:visible />
+    <HorizonSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={cardsReact} svelteCode={cardsSvelte}>
+    <CardsReact slot="react" client:visible />
+    <CardsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={pointerReact} svelteCode={pointerSvelte}>
+    <PointerReact slot="react" client:visible />
+    <PointerSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={textReact} svelteCode={textSvelte}>
+    <TextReact slot="react" client:visible />
+    <TextSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={imageReact} svelteCode={imageSvelte}>
+    <ImageReact slot="react" client:visible />
+    <ImageSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={shaderReact} svelteCode={shaderSvelte}>
+    <ShaderReact slot="react" client:visible />
+    <ShaderSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={patternsReact} svelteCode={patternsSvelte}>
+    <PatternsReact slot="react" client:visible />
+    <PatternsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it in a positioned element: it fills it and takes its corner radius. Choose one source: a `pattern` (17 built in), an image or video `src`, or a GLSL `shader` that defines `float field(vec2 uv, float t)` and returns a brightness from 0 to 1. `colors` takes one CSS colour or stops from dim to bright, theme variables included, and follows a theme switch.
+
+Every Dither on the page draws through one shared WebGL2 context and compiles each shader once. A field renders only while it is near the viewport, caps itself at `fps`, holds a still frame under reduced motion, and falls back to CSS dots when WebGL is missing.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'pattern',
+      type: 'DitherPattern',
+      default: '"horizon"',
+      description:
+        'A built-in picture. horizon, glow, aurora, waves and clouds dither in `colors`; the others bring their own palette.',
+    },
+    {
+      name: 'src',
+      type: 'string',
+      description:
+        'An image or video URL to dither instead. Remote files must allow CORS.',
+    },
+    {
+      name: 'shader',
+      type: 'string',
+      description:
+        'GLSL defining `float field(vec2 uv, float t)`, instead of a pattern.',
+    },
+    {
+      name: 'colors',
+      type: 'string | string[]',
+      default: '"currentColor"',
+      description:
+        'One colour, or stops from the dimmest dots to the brightest.',
+    },
+    {
+      name: 'matrix',
+      type: '2 | 4 | 8',
+      default: '8',
+      description: 'Bayer matrix size. Smaller gives coarser banding.',
+    },
+    {
+      name: 'dotSize',
+      type: 'number',
+      default: '1',
+      description: 'Size of one dot in CSS pixels, snapped to device pixels.',
+    },
+    {
+      name: 'intensity',
+      type: 'number',
+      default: '0.75',
+      description: 'Brightness of the field. Above 1 fills more.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: 'Animation speed. 0 holds a still frame.',
+    },
+    {
+      name: 'fps',
+      type: 'number',
+      default: '30',
+      description: 'Frame rate cap.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'false',
+      description: 'Brighten the field around the pointer.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The look is unchanged. `colors` still defaults to `currentColor`, so a Dither is ink on the page and follows light and dark without a prop; give it `var(--primary)` when one field should be the attention. Nothing is red by default.
+
+## Under the hood
+
+- Every running field steps from one shared animation frame, which stops when none runs. Ten fields used to queue ten frame callbacks per frame, now one.
+- The frame loop allocates nothing: the per-frame settings object and the pointer array are reused (3 objects per frame per field before, 0 now).
+- The pointer glow reads the field's rectangle from a cache refreshed on scroll and resize, instead of a layout read on every frame.
+- Unchanged: one shared WebGL2 context, shaders compiled once, drawing only near the viewport, paused in hidden tabs and under reduced motion.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

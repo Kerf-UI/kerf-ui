@@ -1,0 +1,125 @@
+---
+title: Follow Button
+description: A follow button that changes shape with the relationship. "Follow" turns into a quieter "Following", then into "Unfollow" when you reach for it.
+category: actions
+tags: [click, hover]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ProfileReact from './examples/profile.tsx'
+import ProfileSvelte from './examples/profile.svelte'
+import profileReact from './examples/profile.tsx?raw'
+import profileSvelte from './examples/profile.svelte?raw'
+import PlainReact from './examples/plain.tsx'
+import PlainSvelte from './examples/plain.svelte'
+import plainReact from './examples/plain.tsx?raw'
+import plainSvelte from './examples/plain.svelte?raw'
+import AsyncReact from './examples/async.tsx'
+import AsyncSvelte from './examples/async.svelte'
+import asyncReact from './examples/async.tsx?raw'
+import asyncSvelte from './examples/async.svelte?raw'
+
+<Preview labels={['Profile', 'Plain', 'Async, with a failure']}>
+  <Variant reactCode={profileReact} svelteCode={profileSvelte}>
+    <ProfileReact slot="react" client:visible />
+    <ProfileSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={plainReact} svelteCode={plainSvelte}>
+    <PlainReact slot="react" client:visible />
+    <PlainSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={asyncReact} svelteCode={asyncSvelte}>
+    <AsyncReact slot="react" client:visible />
+    <AsyncSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Press "Follow": the plus turns into a check and the pill eases into an outlined "Following", sized to its label by a spring. Point at it or focus it and the label becomes "Unfollow" in the destructive tint; press again to unfollow. After a press the label stays on "Following" for a moment, so the cursor that just clicked does not offer to undo it.
+
+By default the button keeps its own state. Pass `following` and `onFollowingChange` to control it. Return a promise from `onFollowingChange` and the button morphs straight away, shows a ring while it waits, and settles with the check. If the promise rejects, it springs back with a shake and "Try again", and the count rolls back. A second press while it waits is ignored.
+
+An avatar at the start (`avatar`, or `initials` when there is no picture) gets a small check badge once followed. With `count` the followers sit underneath and the number rolls by one whenever it changes. `count` does not include the visitor: one is added while following.
+
+The button has a name that includes who it is for (`name`), the result is announced through a polite live region, and the "Unfollow" label shows for keyboard focus too. Under reduced motion the spring, the shake and the roll are dropped and the colours still change.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'following',
+      type: 'boolean',
+      description:
+        'Controlled state. Leave it out and the button keeps its own.',
+    },
+    {
+      name: 'defaultFollowing',
+      type: 'boolean',
+      default: 'false',
+      description: 'The starting state when it is not controlled.',
+    },
+    {
+      name: 'onFollowingChange',
+      type: '(next: boolean) => void | Promise<unknown>',
+      description:
+        'Called with the state that was asked for. Return a promise to show the waiting state; a rejection springs the button back.',
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description:
+        'Who it is for. Used in the accessible name and the announcements.',
+    },
+    {
+      name: 'count',
+      type: 'number',
+      description:
+        'Followers, not counting the visitor. Shows a rolling count under the button.',
+    },
+    {
+      name: 'avatar',
+      type: 'string',
+      description: 'A picture URL for the small avatar at the start.',
+    },
+    {
+      name: 'initials',
+      type: 'string',
+      description: 'Shown in the avatar when there is no picture.',
+    },
+    {
+      name: 'size',
+      type: '"md" | "sm"',
+      default: '"md"',
+      description: 'The pill height: 48px or 38px.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Follow"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'followingLabel',
+      type: 'string',
+      default: '"Following"',
+      description: 'The label once followed.',
+    },
+    {
+      name: 'unfollowLabel',
+      type: 'string',
+      default: '"Unfollow"',
+      description: 'The label shown on hover and focus once followed.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

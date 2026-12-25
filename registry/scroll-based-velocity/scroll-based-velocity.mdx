@@ -1,0 +1,91 @@
+---
+title: Scroll Velocity
+description: Rows of text or images that drift sideways, speed up when the page scrolls and turn around when it scrolls back.
+category: layout
+tags: [scroll, loop]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import TextReact from './examples/text.tsx'
+import TextSvelte from './examples/text.svelte'
+import textReact from './examples/text.tsx?raw'
+import textSvelte from './examples/text.svelte?raw'
+import ImagesReact from './examples/images.tsx'
+import ImagesSvelte from './examples/images.svelte'
+import imagesReact from './examples/images.tsx?raw'
+import imagesSvelte from './examples/images.svelte?raw'
+
+<Preview labels={['Text rows', 'Image rows']}>
+  <Variant reactCode={textReact} svelteCode={textSvelte}>
+    <TextReact slot="react" client:visible />
+    <TextSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={imagesReact} svelteCode={imagesSvelte}>
+    <ImagesReact slot="react" client:visible />
+    <ImagesSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put anything inside a `ScrollVelocityRow`: a phrase, a row of logos, a set of cards. The content is repeated to fill the row and loops without a seam, with `gap` between two repeats. Set the type size and colour on the row or a parent; the row fades out at both ends, so it works on any background.
+
+Scroll the page and every row speeds up, up to six times its resting speed. Scroll back up and they turn around. All rows on a page share one animation loop and one scroll reading, and the loop sleeps while no row is on screen. Visitors who ask for reduced motion see a still row.
+
+The repeats are copies hidden from screen readers; only the first one is read.
+
+## Kerf's touch
+
+The edge fade stays; nothing else is added.
+
+## Under the hood
+
+One shared frame loop and one scroll reading serve every row. The loop now re-baselines when a hidden tab comes back, so returning does not read as a scroll jump. The row also uses `contain: paint`, so the moving track never repaints outside it. Only `transform` changes per frame.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'baseVelocity',
+      type: 'number',
+      default: '60',
+      description: 'Resting speed, in pixels per second.',
+    },
+    {
+      name: 'direction',
+      type: '1 | -1',
+      default: '1',
+      description: '`1` moves the row to the left, `-1` to the right.',
+    },
+    {
+      name: 'scrollReactivity',
+      type: 'boolean',
+      default: 'true',
+      description: 'Whether scrolling speeds the row up and reverses it.',
+    },
+    {
+      name: 'gap',
+      type: 'string',
+      default: '"2rem"',
+      description: 'Space between two repeats of the content. Any CSS length.',
+    },
+    {
+      name: 'fade',
+      type: 'boolean',
+      default: 'true',
+      description: 'Fades the row out at both ends.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

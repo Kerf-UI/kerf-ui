@@ -1,0 +1,118 @@
+---
+title: Tweet Card
+description: A post card drawn from props. Author, text, pictures or a link preview, with no network request and no embed.
+category: data-display
+tags: [media, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import TextReact from './examples/text.tsx'
+import TextSvelte from './examples/text.svelte'
+import textReact from './examples/text.tsx?raw'
+import textSvelte from './examples/text.svelte?raw'
+import ImagesReact from './examples/images.tsx'
+import ImagesSvelte from './examples/images.svelte'
+import imagesReact from './examples/images.tsx?raw'
+import imagesSvelte from './examples/images.svelte?raw'
+import LinkReact from './examples/link-preview.tsx'
+import LinkSvelte from './examples/link-preview.svelte'
+import linkReact from './examples/link-preview.tsx?raw'
+import linkSvelte from './examples/link-preview.svelte?raw'
+
+<Preview labels={['Text', 'Pictures', 'Link preview']}>
+  <Variant reactCode={textReact} svelteCode={textSvelte}>
+    <TextReact slot="react" />
+    <TextSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={imagesReact} svelteCode={imagesSvelte}>
+    <ImagesReact slot="react" />
+    <ImagesSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={linkReact} svelteCode={linkSvelte}>
+    <LinkReact slot="react" />
+    <LinkSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Everything comes from props, so the card renders the same on the server, in React and in Svelte. Fetch the post wherever suits your app (an API route, a CMS, a JSON file) and pass the fields in. Mentions, hashtags and links in `text` are highlighted, and line breaks are kept.
+
+The card holds up to four pictures: one fills the width, two sit side by side, three and four make a grid. A `preview` shows a linked page under the text. The card has no client JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Display name of the author.',
+    },
+    {
+      name: 'handle',
+      type: 'string',
+      description: 'Handle, with or without the leading @.',
+    },
+    {
+      name: 'avatar',
+      type: 'string',
+      description: 'Picture of the author. Initials are shown when left out.',
+    },
+    {
+      name: 'avatarDark',
+      type: 'string',
+      description:
+        'Picture of the author under a dark theme (the `dark:` variant), when it differs.',
+    },
+    {
+      name: 'verified',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the verified badge next to the name.',
+    },
+    { name: 'text', type: 'string', description: 'The post.' },
+    {
+      name: 'date',
+      type: 'string',
+      description: 'Already formatted, like `9:41 AM · Dec 12, 2026`.',
+    },
+    {
+      name: 'images',
+      type: '{ src: string; alt: string }[]',
+      default: '[]',
+      description: 'Up to four pictures.',
+    },
+    {
+      name: 'preview',
+      type: '{ url: string; domain: string; title: string; description?: string; image?: string }',
+      description: 'A card for a linked page.',
+    },
+    {
+      name: 'href',
+      type: 'string',
+      description: 'Link to the post. It sits on the logo.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+Red is kept for links, the one thing on a post you act on; mentions and tags only gain weight, and the verified badge is ink. The handle and the date are set in Red Hat Mono. The logo link and the link preview answer a press with Kerf's overshoot spring.
+
+## Under the hood
+
+The card stays free of client JavaScript. Its box is `contain: content`, so a long feed of cards never relayouts or repaints beyond each card, only transforms and colours transition, and every picture is lazy and decoded off the main thread (`decoding="async"`), the link preview's included (before: only the grid pictures were lazy).
+
+Rewritten from [Magic UI](https://magicui.design) (MIT). Magic UI’s `tweet-card` and `client-tweet-card` are merged into this one.

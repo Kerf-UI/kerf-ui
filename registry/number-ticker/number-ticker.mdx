@@ -1,0 +1,108 @@
+---
+title: Number Ticker
+description: A number that counts up or down to its value once it scrolls into view. Tabular figures, formatted with Intl.NumberFormat.
+category: data-display
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CountingReact from './examples/counting.tsx'
+import CountingSvelte from './examples/counting.svelte'
+import countingReact from './examples/counting.tsx?raw'
+import countingSvelte from './examples/counting.svelte?raw'
+import DecimalsReact from './examples/decimals.tsx'
+import DecimalsSvelte from './examples/decimals.svelte'
+import decimalsReact from './examples/decimals.tsx?raw'
+import decimalsSvelte from './examples/decimals.svelte?raw'
+
+<Preview labels={['Default', 'Start value and direction', 'Decimals']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={countingReact} svelteCode={countingSvelte}>
+    <CountingReact slot="react" client:visible />
+    <CountingSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={decimalsReact} svelteCode={decimalsSvelte}>
+    <DecimalsReact slot="react" client:visible />
+    <DecimalsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a `value` and size it with classes. The count starts when the number first scrolls into view and follows a soft spring: quick at first, settling gently. Digits are tabular, so the number keeps its width while it counts.
+
+`startValue` sets the other end of the count. With `direction="down"` the number starts at `value` and ends on `startValue`. Digits and separators follow `locale` (`en-US` by default) through `Intl.NumberFormat`, with exactly `decimalPlaces` decimals.
+
+Screen readers read the final number once and ignore the animation. Visitors who ask for reduced motion get the final number straight away.
+
+## Kerf's touch
+
+The digits are primary red while they count and ease back to your text colour once they land. The core sets `data-counting` on the digits while the number moves.
+
+## Under the hood
+
+- One animation loop serves every ticker on the page and stops when none is counting.
+- A frame formats and writes the number only when the digits on screen would change, and updates the existing text node instead of replacing it.
+- Formatters are cached per locale and decimals.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'value',
+      type: 'number',
+      description:
+        'The number the count ends on, or starts from when counting down.',
+    },
+    {
+      name: 'startValue',
+      type: 'number',
+      default: '0',
+      description: 'The number at the other end of the count.',
+    },
+    {
+      name: 'direction',
+      type: '"up" | "down"',
+      default: '"up"',
+      description:
+        '`"up"` counts from `startValue` to `value`; `"down"` counts from `value` to `startValue`.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Seconds to wait once the number is on screen.',
+    },
+    {
+      name: 'decimalPlaces',
+      type: 'number',
+      default: '0',
+      description: 'Fixed count of decimals shown.',
+    },
+    {
+      name: 'locale',
+      type: 'string',
+      default: '"en-US"',
+      description: 'BCP 47 locale for digits and separators.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

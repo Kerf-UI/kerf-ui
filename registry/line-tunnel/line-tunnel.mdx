@@ -1,0 +1,100 @@
+---
+title: Line Tunnel
+description: An endless tunnel drawn only in thin rings and rails, flying forward and bending toward the pointer. A fragment shader at full resolution.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import RingsReact from './examples/rings.tsx'
+import RingsSvelte from './examples/rings.svelte'
+import ringsReact from './examples/rings.tsx?raw'
+import ringsSvelte from './examples/rings.svelte?raw'
+
+<Preview labels={['Tunnel', 'Rings only']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={ringsReact} svelteCode={ringsSvelte}>
+    <RingsReact slot="react" client:visible />
+    <RingsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the canvas, so it works as a hero background. Lines keep the same pixel width at any distance. Set `spokes` to 0 for rings only, or raise `twist` to wind the rails. Colours take any CSS colour, theme variables included, and follow a theme switch. It pauses off screen and holds one frame under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'rings',
+      type: 'number',
+      default: '1',
+      description: 'How closely the rings are packed.',
+    },
+    {
+      name: 'spokes',
+      type: 'number',
+      default: '18',
+      description:
+        'Number of rails running down the tunnel. 0 draws rings only.',
+    },
+    {
+      name: 'twist',
+      type: 'number',
+      default: '0.4',
+      description: 'How much the rails corkscrew.',
+    },
+    {
+      name: 'lineWidth',
+      type: 'number',
+      default: '1',
+      description: 'Line thickness, in CSS pixels.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is the intended pace.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Foreground colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description:
+        'Background colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '1',
+      description:
+        'Fraction of the device pixels to render. The lines are thin, so keep it at 1.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'The far end of the tunnel leans toward the pointer.',
+    },
+  ]}
+/>

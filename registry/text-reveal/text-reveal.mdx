@@ -1,0 +1,69 @@
+---
+title: Text Reveal
+description: A sentence that lights up word by word as you scroll. It pins itself while it reveals, in the page or in a scrolling container.
+category: text
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import BasicReact from './examples/basic.tsx'
+import BasicSvelte from './examples/basic.svelte'
+import basicReact from './examples/basic.tsx?raw'
+import basicSvelte from './examples/basic.svelte?raw'
+
+<Preview>
+  <Variant reactCode={basicReact} svelteCode={basicSvelte}>
+    <BasicReact slot="react" client:visible />
+    <BasicSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Drop it between two sections of your page. While you scroll through it the sentence stays pinned and its words brighten one after the other; when the last word is lit, the page moves on.
+
+It finds the nearest ancestor that scrolls (the preview above is one) and uses its height, so it works in a modal, a side panel or a scrolling card as well as in the page. With none, it follows the window. A `length` of 2 means the track is twice the visible height; raise it to slow the reveal down.
+
+The words are dimmed with opacity, so the text keeps the `foreground` colour of the theme. Screen readers get the whole sentence at once. Under reduced motion, or before the script runs, the full sentence is shown and nothing is pinned.
+
+Pinning uses `position: sticky`: an ancestor with `overflow: hidden` that does not scroll will stop it.
+
+## Kerf's touch
+
+The word being lit leans toward the primary red in the middle of its fade and then settles into the text colour, so the eye follows a single red point down the sentence. Colours mix in CSS (`color-mix`); a browser without it keeps the plain text colour.
+
+## Under the hood
+
+- The scroll handler writes one custom property, from a table of ready-made strings, so a frame allocates nothing, and a scroll that changes nothing visible writes nothing.
+- The scroll listener is attached only while the track is on screen (or half a screen away).
+- The words do the rest in CSS: opacity and colour follow `--kerf-p`, with no per-word JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'text',
+      type: 'string',
+      description: 'The sentence to reveal, word by word.',
+    },
+    {
+      name: 'length',
+      type: 'number',
+      default: '2',
+      description:
+        'Height of the scroll track, as a multiple of the visible height. Higher is slower.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

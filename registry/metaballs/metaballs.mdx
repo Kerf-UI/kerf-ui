@@ -1,0 +1,94 @@
+---
+title: Metaballs
+description: Soft clay spheres that drift and melt into each other, raymarched from a smooth-union distance field. One ball follows the pointer. A fragment shader at half resolution.
+category: shaders
+tags: [loop, pointer, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import BandsReact from './examples/bands.tsx'
+import BandsSvelte from './examples/bands.svelte'
+import bandsReact from './examples/bands.tsx?raw'
+import bandsSvelte from './examples/bands.svelte?raw'
+
+<Preview labels={['Smooth', 'Posterised']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={bandsReact} svelteCode={bandsSvelte}>
+    <BandsReact slot="react" client:visible />
+    <BandsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the canvas, so it works as a hero background. The balls are lit from the upper left and shaded between the background and foreground colours. Set `bands` to 3 or 4 for a printed, posterised look. Colours take any CSS colour, theme variables included, and follow a theme switch. It pauses off screen and holds one frame under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'count',
+      type: 'number',
+      default: '6',
+      description: 'How many drifting balls, from 2 to 8.',
+    },
+    {
+      name: 'blend',
+      type: 'number',
+      default: '0.35',
+      description: 'How far apart balls start to melt together.',
+    },
+    {
+      name: 'bands',
+      type: 'number',
+      default: '0',
+      description:
+        'Posterise the shading into this many tones. 0 keeps it smooth.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is the intended pace.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description:
+        'Foreground colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description:
+        'Background colour. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '0.5',
+      description:
+        'Fraction of the device pixels to render. The shading is soft, so 0.5 looks the same as 1 for a quarter of the work.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description: 'Adds a ball that follows the pointer.',
+    },
+  ]}
+/>

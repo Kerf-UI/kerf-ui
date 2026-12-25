@@ -1,0 +1,169 @@
+---
+title: Animated Beam
+description: A line between two elements with a beam of light travelling along it. It follows the elements when they move or resize.
+category: layout
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import UnidirectionalReact from './examples/unidirectional.tsx'
+import UnidirectionalSvelte from './examples/unidirectional.svelte'
+import unidirectionalReact from './examples/unidirectional.tsx?raw'
+import unidirectionalSvelte from './examples/unidirectional.svelte?raw'
+import BidirectionalReact from './examples/bidirectional.tsx'
+import BidirectionalSvelte from './examples/bidirectional.svelte'
+import bidirectionalReact from './examples/bidirectional.tsx?raw'
+import bidirectionalSvelte from './examples/bidirectional.svelte?raw'
+import InputsReact from './examples/multiple-inputs.tsx'
+import InputsSvelte from './examples/multiple-inputs.svelte'
+import inputsReact from './examples/multiple-inputs.tsx?raw'
+import inputsSvelte from './examples/multiple-inputs.svelte?raw'
+import OutputsReact from './examples/multiple-outputs.tsx'
+import OutputsSvelte from './examples/multiple-outputs.svelte'
+import outputsReact from './examples/multiple-outputs.tsx?raw'
+import outputsSvelte from './examples/multiple-outputs.svelte?raw'
+
+<Preview
+  labels={['Hub', 'One way', 'Both ways', 'Many inputs', 'Many outputs']}
+>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={unidirectionalReact} svelteCode={unidirectionalSvelte}>
+    <UnidirectionalReact slot="react" client:visible />
+    <UnidirectionalSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={bidirectionalReact} svelteCode={bidirectionalSvelte}>
+    <BidirectionalReact slot="react" client:visible />
+    <BidirectionalSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={inputsReact} svelteCode={inputsSvelte}>
+    <InputsReact slot="react" client:visible />
+    <InputsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={outputsReact} svelteCode={outputsSvelte}>
+    <OutputsReact slot="react" client:visible />
+    <OutputsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give a `relative` container, the two elements and one `AnimatedBeam` per line. In React pass refs (`containerRef`, `fromRef`, `toRef`); in Svelte pass the elements themselves, from `bind:this` on a `$state` variable. The beam goes from `fromRef` to `toRef`; set `reverse` for the other way, and use `curvature` and the offsets to keep several lines between the same two elements apart. Give the nodes a `z-10` so the line passes behind them.
+
+The line is measured again whenever the container or either element resizes, in the container's own coordinates, so it stays right inside a scaled card. The sweep is a native SVG animation: no frames run in JavaScript, it pauses off screen, and with reduced motion the beam stays as a still gradient. The SVG is decorative and hidden from screen readers.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'containerRef',
+      type: 'RefObject<HTMLElement> (Svelte: HTMLElement)',
+      description: 'The positioned element the beam is drawn in.',
+    },
+    {
+      name: 'fromRef',
+      type: 'RefObject<HTMLElement> (Svelte: HTMLElement)',
+      description: 'Where the beam starts.',
+    },
+    {
+      name: 'toRef',
+      type: 'RefObject<HTMLElement> (Svelte: HTMLElement)',
+      description: 'Where the beam ends.',
+    },
+    {
+      name: 'curvature',
+      type: 'number',
+      default: '0',
+      description:
+        'How far the path bows, in pixels. Positive bows downward, negative upward.',
+    },
+    {
+      name: 'reverse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Send the beam from `toRef` to `fromRef`.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '5',
+      description: 'Seconds for one sweep.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Seconds before the first sweep.',
+    },
+    {
+      name: 'repeatDelay',
+      type: 'number',
+      default: '0',
+      description: 'Seconds of rest between two sweeps.',
+    },
+    {
+      name: 'pathColor',
+      type: 'string',
+      default: '"var(--muted-foreground)"',
+      description: 'Colour of the resting line.',
+    },
+    {
+      name: 'pathWidth',
+      type: 'number',
+      default: '2',
+      description: 'Width of the line and the beam, in pixels.',
+    },
+    {
+      name: 'pathOpacity',
+      type: 'number',
+      default: '0.25',
+      description: 'Opacity of the resting line.',
+    },
+    {
+      name: 'gradientStartColor',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Colour of the bright head of the beam.',
+    },
+    {
+      name: 'gradientStopColor',
+      type: 'string',
+      default: '"var(--highlight)"',
+      description: 'Colour of the beam’s tail.',
+    },
+    {
+      name: 'startXOffset, startYOffset, endXOffset, endYOffset',
+      type: 'number',
+      default: '0',
+      description: 'Shifts where the line meets each element, in pixels.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The resting line is a quiet neutral from the theme and the moving head is the only red on the diagram: Kerf's primary, fading out through the deeper highlight red. Both are theme tokens, so a beam reads in light and dark and follows a theme switch. Nothing else is decorated.
+
+## Under the hood
+
+The sweep was already a native SVG animation, so the work was around it. Every beam on a page now shares one `ResizeObserver` and one `IntersectionObserver` (12 beams: 24 observers before, 2 after), and the reduced-motion query is listened to once. A resize measures every affected beam first and only then writes, so layout is computed once instead of once per beam (12 beams on one container: 12 forced layouts before, 1 after; 36 rectangle reads either way). An attribute is written only when its value changed, which matters because a write restarts the SMIL sweep, and the wrapper's update after each render now returns at once when no option changed (1,200 repeated updates: 3,600 rectangle reads, 34,800 attribute writes and 1,200 forced layouts before; none after). The bench ran against a mock DOM that counts them.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

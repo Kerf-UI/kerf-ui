@@ -1,0 +1,103 @@
+---
+title: Pixel Image
+description: An image that builds itself from a grid of pieces fading in at random, then turns from grey to colour.
+category: surfaces
+tags: [media]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import GrayscaleReact from './examples/grayscale.tsx'
+import GrayscaleSvelte from './examples/grayscale.svelte'
+import grayscaleReact from './examples/grayscale.tsx?raw'
+import grayscaleSvelte from './examples/grayscale.svelte?raw'
+import FineGridReact from './examples/fine-grid.tsx'
+import FineGridSvelte from './examples/fine-grid.svelte'
+import fineGridReact from './examples/fine-grid.tsx?raw'
+import fineGridSvelte from './examples/fine-grid.svelte?raw'
+
+<Preview labels={['Grey to colour', 'Fine grid']}>
+  <Variant reactCode={grayscaleReact} svelteCode={grayscaleSvelte}>
+    <GrayscaleReact slot="react" client:visible />
+    <GrayscaleSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={fineGridReact} svelteCode={fineGridSvelte}>
+    <FineGridReact slot="react" client:visible />
+    <FineGridSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a `src` and an `alt`, and size it with a class (the default is a 72 or 96 square). The picture is cut into `grid` cells; each fades in after a random delay, and the whole thing turns to colour a moment later. It waits for the picture to load and plays once, the first time it scrolls into view. Change a prop, or remount it, to play it again.
+
+The pieces are background images, so the picture is stretched to the box: give the box the picture's aspect ratio. Under `prefers-reduced-motion` the picture appears at once, in colour.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      description: 'The image to reveal.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      default: "''",
+      description:
+        'What the picture shows, for screen readers. Leave it empty for decoration.',
+    },
+    {
+      name: 'grid',
+      type: 'string',
+      default: "'6x4'",
+      description: 'Pieces as `<columns>x<rows>`, each between 1 and 16.',
+    },
+    {
+      name: 'grayscaleAnimation',
+      type: 'boolean',
+      default: 'true',
+      description: 'Start in grey and fade to colour.',
+    },
+    {
+      name: 'pixelFadeInDuration',
+      type: 'number',
+      default: '1000',
+      description: 'How long each piece takes to fade in, in ms.',
+    },
+    {
+      name: 'maxAnimationDelay',
+      type: 'number',
+      default: '1200',
+      description: 'The latest a piece may start, in ms.',
+    },
+    {
+      name: 'colorRevealDelay',
+      type: 'number',
+      default: '1300',
+      description: 'Delay before the colour comes back, in ms.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the box. React uses className.',
+    },
+  ]}
+/>
+
+### Kerf's touch
+
+Pieces start slightly small and settle with Kerf's overshoot spring, so the cuts between them show for a moment, like a saw kerf, and close as the picture lands. The grey to colour fade runs on Kerf's standard curve. No colour is added: the picture is the only thing on screen. Under reduced motion the picture simply appears.
+
+### Under the hood
+
+- The grey is one `filter` on the box. Before, every piece carried and animated its own filter: up to 256 filter layers on a 16x16 grid, now 1.
+- The pieces animate only `opacity` and `transform`. The reveal is one `data-revealed` attribute on the box, so the core no longer loops over the pieces to start or to turn them to colour (before: two passes over every piece, now none).
+- `will-change` is set only while the pieces fly in and released when the last one lands.
+- The picture is decoded once per URL and shared by every instance and every rebuild.
+
+No API change.

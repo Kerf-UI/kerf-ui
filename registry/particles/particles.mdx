@@ -1,0 +1,112 @@
+---
+title: Particles
+description: A field of dots that drift, fade at the edges and lean toward the pointer. Drawn on a canvas, paused off screen.
+category: effects
+tags: [pointer, loop, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import AccentReact from './examples/accent.tsx'
+import AccentSvelte from './examples/accent.svelte'
+import accentReact from './examples/accent.tsx?raw'
+import accentSvelte from './examples/accent.svelte?raw'
+
+<Preview labels={['Default', 'Rising, accent']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={accentReact} svelteCode={accentSvelte}>
+    <AccentReact slot="react" client:visible />
+    <AccentSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It fills its parent, which needs `position: relative`, and ignores the pointer itself, so content above it stays clickable. `color` takes any CSS colour, theme variables included, and follows a theme switch on its own. Move the pointer over the box and the dots lean toward it; they ease back when it leaves.
+
+The animation stops while the box is off screen. With reduced motion a single still frame is drawn. The canvas is hidden from screen readers.
+
+## Kerf's touch
+
+A few dots (3 % by default, the `accent` prop) are drawn in Kerf red, the one point of attention in a neutral field. Colours come from the theme, so light and dark both read well.
+
+## Under the hood
+
+Dots live in typed arrays and are drawn grouped by opacity step, so a frame is at most 22 fills instead of one path per dot, and a dot that leaves the box is respawned in place instead of replaced by a new object. One shared animation loop drives every field on the page; it sleeps off screen and in hidden tabs. The pointer listener only exists while the field is visible, and the box is measured on resize and after a scroll, never in the frame loop.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'quantity',
+      type: 'number',
+      default: '100',
+      description: 'Number of dots.',
+    },
+    {
+      name: 'staticity',
+      type: 'number',
+      default: '50',
+      description:
+        'How firmly the dots stay put against the pointer. The lower, the stronger the pull.',
+    },
+    {
+      name: 'ease',
+      type: 'number',
+      default: '50',
+      description:
+        'How slowly the dots follow the pointer. The higher, the lazier.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '0.4',
+      description:
+        'Radius added to every dot, in pixels. A dot is `size` or `size + 1` wide.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"currentColor"',
+      description: 'Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'vx',
+      type: 'number',
+      default: '0',
+      description: 'Constant drift along x, in pixels per frame at 60 fps.',
+    },
+    {
+      name: 'vy',
+      type: 'number',
+      default: '0',
+      description:
+        'Constant drift along y, in pixels per frame at 60 fps. Negative rises.',
+    },
+    {
+      name: 'accent',
+      type: 'number',
+      default: '0.03',
+      description:
+        'Share of the dots, from 0 to 1, drawn in Kerf red (`var(--primary)`). Set 0 to keep them all in `color`.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

@@ -1,0 +1,110 @@
+---
+title: Stretch Switch
+description: A switch whose knob moves like a drop of something thick, stretching as it travels and squashing as it lands.
+category: forms
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ThemeReact from './examples/theme.tsx'
+import ThemeSvelte from './examples/theme.svelte'
+import themeReact from './examples/theme.tsx?raw'
+import themeSvelte from './examples/theme.svelte?raw'
+import SmallReact from './examples/small.tsx'
+import SmallSvelte from './examples/small.svelte'
+import smallReact from './examples/small.tsx?raw'
+import smallSvelte from './examples/small.svelte?raw'
+
+<Preview labels={['Theme', 'Small, I/O']}>
+  <Variant reactCode={themeReact} svelteCode={themeSvelte}>
+    <ThemeReact slot="react" client:visible />
+    <ThemeSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={smallReact} svelteCode={smallSvelte}>
+    <SmallReact slot="react" client:visible />
+    <SmallSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a real `<button role="switch">` with `aria-checked`, and clicking the label flips it too. Each edge of the knob is its own spring: the leading edge leaves first and the back catches up, so the knob stretches, then bumps the end of the track and squashes before it rounds out. Flick it back mid-travel and the drop turns around without a jump. The track fades to `tone` with the knob's position. Under reduced motion the knob slides without stretching.
+
+Pass `checked` and `onChange` to control it, or `defaultChecked` to let it keep its own state. While nobody touches it, it flips itself every couple of seconds, silently and without calling `onChange`; it never does when `checked` is set. Set `autoplay` to `false` in your app. The click is synthesised on the first flip and muted by `<html data-kerf-mute="1">`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Dark mode"',
+      description: 'The setting’s name, also the switch’s label.',
+    },
+    {
+      name: 'hint',
+      type: 'string',
+      default: '"Easier on the eyes at night"',
+      description: 'A quieter line under the label. An empty string hides it.',
+    },
+    {
+      name: 'checked',
+      type: 'boolean',
+      description: 'Controlled value. Leave it out for an uncontrolled switch.',
+    },
+    {
+      name: 'defaultChecked',
+      type: 'boolean',
+      default: 'true',
+      description: 'Starting value when uncontrolled.',
+    },
+    {
+      name: 'onChange',
+      type: '(checked: boolean) => void',
+      description: 'Called with the new value.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'The track colour when on.',
+    },
+    {
+      name: 'size',
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: 'Size of the switch and its text.',
+    },
+    {
+      name: 'glyph',
+      type: '"theme" | "mark" | "none"',
+      default: '"theme"',
+      description:
+        'What the knob shows: a sun and a moon, an I and an O, or nothing.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Flips itself, silently, while nobody touches it. Off when `checked` is set.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'A click on the flip and a soft knock when the drop hits the end.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

@@ -1,0 +1,69 @@
+---
+title: Rainbow Button
+description: A pill with a soft rainbow edge and glow that slide sideways. All CSS, so it costs nothing per frame.
+category: actions
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import OutlineReact from './examples/outline.tsx'
+import OutlineSvelte from './examples/outline.svelte'
+import outlineReact from './examples/outline.tsx?raw'
+import outlineSvelte from './examples/outline.svelte?raw'
+
+<Preview labels={['Default', 'Outline']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={outlineReact} svelteCode={outlineSvelte}>
+    <OutlineReact slot="react" />
+    <OutlineSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a `<button>`: every button attribute and event works. The default variant is a primary pill; the outline variant is a neutral one. Both wear a thin rainbow edge with a soft glow under it. The five rainbow colours, kept to a middle lightness so they work on light and dark, are the CSS variables `--rainbow-1` to `--rainbow-5`, and `--speed` sets the time of one slide (2s by default). Set them on the button or on any parent. The slide is a CSS animation, still for visitors who ask for reduced motion.
+
+## Kerf's touch
+
+Same spring and press scale as Deploy Button. The rainbow hues stay in a middle lightness band so they read on light and dark.
+
+## Under the hood
+
+The glow under the pill no longer repaints a blurred gradient on each frame: it is a static layer whose hue turns on the compositor (`filter`). Only the thin 2px border gradient still slides, over a very small area. Nothing runs in JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'variant',
+      type: '"default" | "outline"',
+      default: '"default"',
+      description: 'The fill: the primary colour, or a neutral one.',
+    },
+    {
+      name: 'size',
+      type: '"default" | "sm" | "lg" | "icon"',
+      default: '"default"',
+      description: 'Height and padding. The icon size is a square.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

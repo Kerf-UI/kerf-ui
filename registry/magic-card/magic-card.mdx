@@ -1,0 +1,130 @@
+---
+title: Magic Card
+description: A card whose border and surface light up under the pointer, with a spotlight or a soft glowing orb.
+category: surfaces
+tags: [hover, pointer]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import SpotlightReact from './examples/spotlight.tsx'
+import SpotlightSvelte from './examples/spotlight.svelte'
+import spotlightReact from './examples/spotlight.tsx?raw'
+import spotlightSvelte from './examples/spotlight.svelte?raw'
+import OrbReact from './examples/orb.tsx'
+import OrbSvelte from './examples/orb.svelte'
+import orbReact from './examples/orb.tsx?raw'
+import orbSvelte from './examples/orb.svelte?raw'
+
+<Preview labels={['Spotlight', 'Orb']}>
+  <Variant reactCode={spotlightReact} svelteCode={spotlightSvelte}>
+    <SpotlightReact slot="react" client:visible />
+    <SpotlightSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={orbReact} svelteCode={orbSvelte}>
+    <OrbReact slot="react" client:visible />
+    <OrbSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap your content in it: the card draws its own surface from `--card`, a 1px border, and the light on top. The border light and the spotlight follow the pointer; in `orb` mode a blurred glow trails it with a short glide. All colours default to `--primary` and `--highlight` (the spotlight is a faint wash of `--foreground`), so the card follows the theme. Put content colours on your own elements: the card sets none.
+
+The pointer is tracked in a small script (`magic-card.core.ts`) that only writes two coordinates per frame; the rest is CSS. Nothing moves by itself, so reduced motion only removes the orb's glide.
+
+## Kerf's touch
+
+The only colour in motion is the one light that follows the pointer, red at its centre and fading to the border colour; at rest the card is plain neutral. The orb keeps its soft glide.
+
+## Under the hood
+
+The card's box is measured once on entry and again only after a scroll or resize, so moving the pointer reads no layout (before: one `getBoundingClientRect` per frame; after: none). All cards share one write loop, and the orb's coordinates are written only in `orb` mode (2 style writes per frame instead of 4). The orb gets `will-change` only while the pointer is over the card.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'mode',
+      type: "'gradient' | 'orb'",
+      default: 'gradient',
+      description:
+        '`gradient` lights the border and a spotlight; `orb` lights the border and adds a glow that follows the pointer.',
+    },
+    {
+      name: 'gradientSize',
+      type: 'number',
+      default: '220',
+      description: 'Radius of the border light and the spotlight, in pixels.',
+    },
+    {
+      name: 'gradientFrom',
+      type: 'string',
+      default: 'var(--primary)',
+      description: 'Centre colour of the border light.',
+    },
+    {
+      name: 'gradientTo',
+      type: 'string',
+      default: 'var(--highlight)',
+      description:
+        'Outer colour of the border light, before it fades to `--border`.',
+    },
+    {
+      name: 'gradientColor',
+      type: 'string',
+      default: 'color-mix(in oklab, var(--foreground) 11%, transparent)',
+      description: 'Colour of the spotlight inside the card (`gradient` mode).',
+    },
+    {
+      name: 'glowFrom',
+      type: 'string',
+      default: 'var(--primary)',
+      description: 'One end of the orb gradient (`orb` mode).',
+    },
+    {
+      name: 'glowTo',
+      type: 'string',
+      default: 'var(--highlight)',
+      description: 'The other end of the orb gradient (`orb` mode).',
+    },
+    {
+      name: 'glowAngle',
+      type: 'number',
+      default: '90',
+      description: 'Angle of the orb gradient, in degrees (`orb` mode).',
+    },
+    {
+      name: 'glowSize',
+      type: 'number',
+      default: '380',
+      description: 'Diameter of the orb, in pixels (`orb` mode).',
+    },
+    {
+      name: 'glowBlur',
+      type: 'number',
+      default: '70',
+      description: 'Blur of the orb, in pixels (`orb` mode).',
+    },
+    {
+      name: 'glowOpacity',
+      type: 'number',
+      default: '0.3',
+      description:
+        'Opacity of the orb while the pointer is over the card (`orb` mode).',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

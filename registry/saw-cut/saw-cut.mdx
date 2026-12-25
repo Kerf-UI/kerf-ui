@@ -1,0 +1,125 @@
+---
+title: Saw Cut
+description: Two versions of the same thing in one frame, parted by a slanted cut you drag. Both sides stay live, and a press on one can land on the other.
+category: surfaces
+tags: [drag, click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ModesReact from './examples/modes.tsx'
+import ModesSvelte from './examples/modes.svelte'
+import modesReact from './examples/modes.tsx?raw'
+import modesSvelte from './examples/modes.svelte?raw'
+import MirrorReact from './examples/mirror.tsx'
+import MirrorSvelte from './examples/mirror.svelte'
+import mirrorReact from './examples/mirror.tsx?raw'
+import mirrorSvelte from './examples/mirror.svelte?raw'
+
+<Preview labels={['Light and dark', 'Mirrored presses']}>
+  <Variant reactCode={modesReact} svelteCode={modesSvelte}>
+    <ModesReact slot="react" client:visible />
+    <ModesSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={mirrorReact} svelteCode={mirrorSvelte}>
+    <MirrorReact slot="react" client:visible />
+    <MirrorSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a `before` and an `after`, and a height: the two are stacked, each fills the frame, and the cut decides which one shows where. In React they are props; in Svelte they are snippets. Lay both sides out the same way, so that what crosses the cut lines up.
+
+Only the blade is dragged, so buttons, links and fields on both sides keep working. With `mirror`, pressing a control on one side also presses the control at the same place on the other: the first button with the first button, and so on. Links are followed once.
+
+The blade is a real slider (`role="slider"`): Tab to it, then Left and Right move it by 2, Shift by 10, Page Up and Page Down by 10, Home and End clear one side.
+
+## Kerf's touch
+
+The cut leans by 12.5 degrees, the angle of the saw cut in the Kerf mark. The first time it comes into view the blade slides a little and settles, to show that it moves; `hint={false}` keeps it still, and so does `prefers-reduced-motion`.
+
+## Under the hood
+
+The lean is worked out in CSS from the frame's own height (`tan()` and container units), so nothing is measured on resize. A drag reads the frame once, then writes a single custom property.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'before',
+      type: 'ReactNode | Snippet',
+      description:
+        'The left side of the cut. A prop in React, a snippet in Svelte.',
+    },
+    {
+      name: 'after',
+      type: 'ReactNode | Snippet',
+      description: 'The right side of the cut.',
+    },
+    {
+      name: 'defaultPosition',
+      type: 'number',
+      default: '50',
+      description: 'Where the blade starts, from 0 to 100.',
+    },
+    {
+      name: 'min, max',
+      type: 'number',
+      default: '0, 100',
+      description: 'How far the blade goes to the left and to the right.',
+    },
+    {
+      name: 'angle',
+      type: 'number',
+      default: '12.5',
+      description: 'Lean of the cut, in degrees from the vertical.',
+    },
+    {
+      name: 'gap',
+      type: 'number',
+      default: '10',
+      description: 'Width of the blade, in pixels.',
+    },
+    {
+      name: 'gripPosition',
+      type: 'number',
+      default: '50',
+      description:
+        'Where the grip sits along the blade, from 0 (top) to 100 (bottom).',
+    },
+    {
+      name: 'mirror',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Press a control on one side and its twin on the other side is pressed too.',
+    },
+    {
+      name: 'hint',
+      type: 'boolean',
+      default: 'true',
+      description: 'Slide a little, once, when it first comes into view.',
+    },
+    {
+      name: 'onPositionChange',
+      type: '(position: number) => void',
+      description: 'Called with the position (0 to 100) the visitor picks.',
+    },
+    {
+      name: 'sliderLabel',
+      type: 'string',
+      default: '"Position of the cut"',
+      description: 'The accessible name of the blade.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

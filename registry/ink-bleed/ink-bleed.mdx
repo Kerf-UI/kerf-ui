@@ -1,0 +1,96 @@
+---
+title: Ink Bleed
+description: Drops of ink soaking into paper, with rough fibrous edges, a darker rim as they dry, and a slow fade. Click to add more.
+category: shaders
+tags: [loop, click, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import SlowReact from './examples/slow.tsx'
+import SlowSvelte from './examples/slow.svelte'
+import slowReact from './examples/slow.tsx?raw'
+import slowSvelte from './examples/slow.svelte?raw'
+
+<Preview labels={['Theme colours', 'Slow and large']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={slowReact} svelteCode={slowSvelte}>
+    <SlowReact slot="react" client:visible />
+    <SlowSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Three drops are already on the paper when it appears, and a new one falls every `interval` seconds, up to eight at a time. Children sit above the paper, so it works as a background.
+
+With `interactive` the element is a button: a press drops ink at the pointer, and when it has focus Enter or Space drops one at random. It shows a focus ring in the `ring` colour. The colours take any CSS colour, theme variables included. The defaults are the theme's `--background` for the ink and `--foreground` for the paper, so the paper is the light surface in a dark theme.
+
+Under reduced motion nothing falls by itself; the drops on the paper are already dry and a press adds a dry one. Without WebGL 2 it falls back to two flat blots in CSS.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'interval',
+      type: 'number',
+      default: '1.8',
+      description:
+        'Seconds between drops that fall on their own. 0 turns them off.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '1',
+      description: 'Scales every drop.',
+    },
+    {
+      name: 'life',
+      type: 'number',
+      default: '10',
+      description: 'Seconds a drop stays before it has faded away.',
+    },
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Press to drop ink; focus and press Enter or Space for a random drop.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is the intended pace.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description: 'Ink colour. Any CSS colour.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'Paper colour. Any CSS colour.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '0.5',
+      description: 'Fraction of the device pixels to render.',
+    },
+  ]}
+/>

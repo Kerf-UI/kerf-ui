@@ -1,0 +1,96 @@
+---
+title: Terminal
+description: A terminal window that plays its lines in order, typing commands and fading output in. Starts when it scrolls into view.
+category: mockups
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import InstallReact from './examples/install.tsx'
+import InstallSvelte from './examples/install.svelte'
+import installReact from './examples/install.tsx?raw'
+import installSvelte from './examples/install.svelte?raw'
+import TimedReact from './examples/timed.tsx'
+import TimedSvelte from './examples/timed.svelte'
+import timedReact from './examples/timed.tsx?raw'
+import timedSvelte from './examples/timed.svelte?raw'
+
+<Preview labels={['In sequence', 'Timed']}>
+  <Variant reactCode={installReact} svelteCode={installSvelte}>
+    <InstallReact slot="react" client:visible />
+    <InstallSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={timedReact} svelteCode={timedSvelte}>
+    <TimedReact slot="react" client:visible />
+    <TimedSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put `TypingAnimation` and `AnimatedSpan` lines inside `Terminal`. By default each line starts when the one before it has finished; `delay` adds a pause before it. With `sequence={false}` every line starts at its own `delay`, counted from the moment the terminal starts.
+
+Colour a line with a theme token class (`text-primary`, `text-muted-foreground`, `text-highlight`). The terminal starts once it is 30% on screen. Under reduced motion, every line is shown at once.
+
+Hidden lines keep their place, so the window never grows while it plays. The real text of a typed command is in the page from the start, so screen readers read it whole.
+
+In Svelte, `AnimatedSpan` and `TypingAnimation` are the files `terminal-span.svelte` and `terminal-typing.svelte`.
+
+## Kerf's touch
+
+The caret is Kerf red, the one active element while a command types. Lines settle with Kerf's overshoot spring (`cubic-bezier(.3, 1.5, .4, 1)`).
+
+## Under the hood
+
+One observer per terminal, started on view and dropped once it plays. Typing writes one text node per character from a single timer; nothing runs after the last line, and timers are cleared on unmount. The fade only animates `opacity` and `transform`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'sequence',
+      type: 'boolean',
+      default: 'true',
+      description:
+        '`Terminal`. Play the lines one after the other. When false, each starts at its own `delay`.',
+    },
+    {
+      name: 'startOnView',
+      type: 'boolean',
+      default: 'true',
+      description:
+        '`Terminal`. Wait until the terminal is on screen before playing.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description:
+        '`AnimatedSpan` and `TypingAnimation`. Milliseconds to wait before the line: after the previous line in a sequence, from the start otherwise.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '40',
+      description: '`TypingAnimation`. Milliseconds per character.',
+    },
+    {
+      name: 'children',
+      type: 'string',
+      description:
+        '`TypingAnimation`. The text to type. `AnimatedSpan` and `Terminal` take any content.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

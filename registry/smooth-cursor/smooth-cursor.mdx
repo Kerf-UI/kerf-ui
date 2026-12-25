@@ -1,0 +1,78 @@
+---
+title: Smooth Cursor
+description: A cursor that follows the pointer on a spring and turns toward where it is going. It covers its parent element, and the native cursor comes back on destroy.
+category: effects
+tags: [pointer]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CustomReact from './examples/custom.tsx'
+import CustomSvelte from './examples/custom.svelte'
+import customReact from './examples/custom.tsx?raw'
+import customSvelte from './examples/custom.svelte?raw'
+
+<Preview labels={['Default', 'Custom cursor']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" client:visible />
+    <CustomSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Place it inside the element it should cover: the native cursor is hidden over that element, links and buttons included, and the custom one takes over. Pass `global` to cover the whole page instead. Children replace the default arrow, and anything you pass is drawn centred on the pointer.
+
+The arrow turns toward its direction of travel and shrinks a little while it moves. The position, rotation and scale each follow a spring, and the animation loop runs only while something is moving. On touch screens, without a fine pointer, and with reduced motion, the component does nothing and the native cursor stays. The cursor is hidden from screen readers.
+
+## Kerf's touch
+
+The arrow dips on a springy overshoot while a button is held, and turns red (`--primary`) for exactly that moment: red means "now". The rest of the time it is plain ink with a ground-coloured outline, so it reads in light and dark.
+
+## Under the hood
+
+Every cursor on the page shares one animation loop, which sleeps once all springs have settled. The spring settings are resolved when the props change, not merged on every frame, so the frame allocates nothing but the transform string; the CSS zoom is read once when the pointer enters, not on every move. `will-change` is set only while the cursor is on screen. In a scripted run of 20,000 frames with 8 cursors, loop callbacks fell from 1 per cursor per frame to 1 per frame.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'springConfig',
+      type: '{ damping, stiffness, mass, restDelta }',
+      default: '{ damping: 45, stiffness: 400, mass: 1, restDelta: 0.001 }',
+      description:
+        'Spring of the position, each field optional. Rotation and scale use their own, stiffer springs.',
+    },
+    {
+      name: 'global',
+      type: 'boolean',
+      default: 'false',
+      description: 'Cover the whole page instead of the parent element.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description:
+        'A custom cursor. A snippet in Svelte. The default is an arrow.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the cursor’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

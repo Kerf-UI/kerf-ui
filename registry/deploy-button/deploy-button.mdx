@@ -1,0 +1,149 @@
+---
+title: Deploy Button
+description: A multi-step workflow in one button. The pill widens into segments that fill in turn, merges into a green "Live", then opens a link to the site.
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import RetryReact from './examples/retry.tsx'
+import RetrySvelte from './examples/retry.svelte'
+import retryReact from './examples/retry.tsx?raw'
+import retrySvelte from './examples/retry.svelte?raw'
+import CustomReact from './examples/custom.tsx'
+import CustomSvelte from './examples/custom.svelte'
+import customReact from './examples/custom.tsx?raw'
+import customSvelte from './examples/custom.svelte?raw'
+
+<Preview labels={['Success', 'A failing step', 'Four custom steps']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={retryReact} svelteCode={retrySvelte}>
+    <RetryReact slot="react" client:visible />
+    <RetrySvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" client:visible />
+    <CustomSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass `action`, a function that does the work. Call `report(i)` when step `i` is finished and the matching segment fills; resolve when everything is done, reject when it failed. If it never reports, the segments fill in quickly once it resolves. A rejection turns the step that was running red, says which one failed in the label, and offers "Retry from …": `action` is called again with `from` set to that step, so you can skip what is already done.
+
+```tsx
+<DeployButton
+  href="https://my-site.dev"
+  action={async (report, from) => {
+    if (from < 1) {
+      await build()
+      report(0)
+    }
+    if (from < 2) {
+      await check()
+      report(1)
+    }
+    await publish()
+  }}
+/>
+```
+
+On success the segments merge into one green pill with a check, then a "View site ↗" link opens next to it. The link is a real `<a>`, so it only appears when you give an `href`. The pill goes back to its label after `resetAfter` ms, and not while the pointer or the keyboard is on it.
+
+The label of each step is the text of the `steps` entry, so write it the way it should read while it runs (the trailing "…" is dropped in "Retry from checking"). Status changes are announced to screen readers, and a second press cannot start a second run. Without `action` it runs a demo: it presses itself while nobody is on it and stops when a pointer or the keyboard arrives. Under reduced motion the springs and the travelling light are dropped; the colours and labels still change.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'action',
+      type: '(report: (step: number) => void, from: number) => Promise<unknown>',
+      description:
+        'Does the work. Call report(i) when step i is finished. Resolve is a success, reject is a failure of the running step. Without it the button runs a demo.',
+    },
+    {
+      name: 'steps',
+      type: 'string[]',
+      default: '["Building…", "Checking…", "Going live…"]',
+      description:
+        'The label shown while each step runs. One segment per step.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Deploy"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'doneLabel',
+      type: 'string',
+      default: '"Live"',
+      description: 'The label of the green pill once everything is done.',
+    },
+    {
+      name: 'href',
+      type: 'string',
+      description: 'Where the "View site" link goes. Without it no link opens.',
+    },
+    {
+      name: 'linkLabel',
+      type: 'string',
+      default: '"View site"',
+      description: 'The text of the link.',
+    },
+    {
+      name: 'icon',
+      type: '"rocket" | "arrow"',
+      default: '"rocket"',
+      description: 'The icon drawn in the idle button.',
+    },
+    {
+      name: 'hint',
+      type: 'string',
+      description: 'A line under the idle button.',
+    },
+    {
+      name: 'resetAfter',
+      type: 'number',
+      default: '6000',
+      description:
+        'Milliseconds after which the result returns to the idle label. 0 keeps it.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Demo only, without an action: the button presses itself while nobody is on it.',
+    },
+    {
+      name: 'failAt',
+      type: 'number | null',
+      default: 'null',
+      description: 'Demo only: the step that fails on the first try.',
+    },
+    {
+      name: 'stepDuration',
+      type: 'number',
+      default: '1100',
+      description: 'Demo only: how long each fake step takes, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

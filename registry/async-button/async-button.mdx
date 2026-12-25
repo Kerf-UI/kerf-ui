@@ -1,0 +1,80 @@
+---
+title: Async Button
+description: A button that shows the state of a request. It folds into a spinner, then opens to "Saved", or shakes and opens to "Retry".
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass `action`, a function that returns a promise: resolve means saved, reject means failed, and the message of the error becomes the line under the button. The width springs to the exact width of the next label, so nothing jumps. The result is announced to screen readers, and it works with Enter and Space.
+
+Without `action` it runs a demo: it fails every other try, goes back to its label after a moment, and presses itself while nobody is on it. That loop stops when a pointer or the keyboard arrives, pauses off screen and never runs under reduced motion. Under reduced motion the shake and the width spring are dropped, and the colours and icons still change.
+
+The sounds are synthesized in the browser when first needed and stay off until the visitor has interacted with the page. Set `data-kerf-mute="1"` on `<html>` to silence them.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'action',
+      type: '() => Promise<unknown>',
+      description:
+        'Runs when the button is pressed. Resolve is a success, reject is a failure. Without it the button runs a demo request.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Save changes"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'The idle colour. Any CSS colour.',
+    },
+    {
+      name: 'fail',
+      type: '"alternate" | "never" | "always"',
+      default: '"alternate"',
+      description: 'Demo only: which tries fail.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '1100',
+      description:
+        'Demo only: how long the fake request takes, in milliseconds.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description: 'A click, a rising pair when saved, a low buzz on error.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

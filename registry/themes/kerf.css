@@ -1,0 +1,61 @@
+/* Kerf UI — Kerf theme.
+   Warm paper by day, warm night by dark; red does one job: the action. League Spartan.
+   Apply with <html data-theme="kerf">. It is light by default and turns dark under a
+   .dark class or data-mode="dark", on the same element or an ancestor. An element that
+   names the theme with .light or data-mode="light" stays light, even inside a dark page. */
+[data-theme='kerf'],
+[data-theme='kerf']:is(.light, [data-mode='light']) {
+  color-scheme: light;
+
+  --background: #f6f0ec;
+  --foreground: #1c1616;
+  --card: #fbf8f6;
+  --card-foreground: #1c1616;
+  --popover: #fbf8f6;
+  --popover-foreground: #1c1616;
+  --primary: #d62f33;
+  --primary-foreground: #ffffff;
+  --secondary: #ece4df;
+  --secondary-foreground: #1c1616;
+  --muted: #ece4df;
+  --muted-foreground: #665a56;
+  --accent: #f1dedb;
+  --accent-foreground: #1c1616;
+  --highlight: #b8262a;
+  --highlight-foreground: #f6f0ec;
+  --destructive: #b42318;
+  --border: #d3c8c2;
+  --input: #d3c8c2;
+  --ring: #b8262a;
+
+  --radius: 2px;
+  --font-sans:
+    'League Spartan Variable', 'Avenir Next', 'Century Gothic', ui-sans-serif, sans-serif;
+  --font-mono: 'Red Hat Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+:where(.dark, [data-mode='dark']) [data-theme='kerf'],
+[data-theme='kerf']:where(.dark, [data-mode='dark']) {
+  color-scheme: dark;
+
+  --background: #151212;
+  --foreground: #f4eeea;
+  --card: #1d1919;
+  --card-foreground: #f4eeea;
+  --popover: #231e1e;
+  --popover-foreground: #f4eeea;
+  --primary: #d62f33;
+  --primary-foreground: #ffffff;
+  --secondary: #262020;
+  --secondary-foreground: #f4eeea;
+  --muted: #1d1919;
+  --muted-foreground: #b8ada8;
+  --accent: #2e2020;
+  --accent-foreground: #f4eeea;
+  --highlight: #ff5f62;
+  --highlight-foreground: #151212;
+  --destructive: #ff6b5e;
+  --border: #3a3232;
+  --input: #3a3232;
+  --ring: #ff5f62;
+}

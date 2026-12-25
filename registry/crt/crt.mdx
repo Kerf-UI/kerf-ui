@@ -1,0 +1,95 @@
+---
+title: Crt
+description: A cathode-ray tube. Curved glass, scanlines, a rolling bar and a little flicker, over an image or laid on top of its own content.
+category: shaders
+tags: [loop, media, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ImageReact from './examples/image.tsx'
+import ImageSvelte from './examples/image.svelte'
+import imageReact from './examples/image.tsx?raw'
+import imageSvelte from './examples/image.svelte?raw'
+import OverlayReact from './examples/overlay.tsx'
+import OverlaySvelte from './examples/overlay.svelte'
+import overlayReact from './examples/overlay.tsx?raw'
+import overlaySvelte from './examples/overlay.svelte?raw'
+
+<Preview labels={['Image on the tube', 'Over content']}>
+  <Variant reactCode={imageReact} svelteCode={imageSvelte}>
+    <ImageReact slot="react" client:visible />
+    <ImageSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={overlayReact} svelteCode={overlaySvelte}>
+    <OverlayReact slot="react" client:visible />
+    <OverlaySvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. With `src` the image is drawn on the tube, cropped to cover, with a touch of colour fringing at the edges; the image must be on the same origin or served with CORS headers. Without `src` it works as an overlay: children are shown as they are, and a transparent canvas above them darkens the edges and the gaps between scanlines. Children are also allowed with `src`, and sit above the tube.
+
+Under reduced motion the flicker and the rolling bar are off and the tube holds one frame. Without WebGL 2 an image is shown as a plain background; an overlay shows its children without the effect.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Image shown on the tube. Without it the effect is laid over the children.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      default: 'undefined',
+      description: 'Describes the image. Only used with `src`.',
+    },
+    {
+      name: 'curvature',
+      type: 'number',
+      default: '0.12',
+      description: 'From 0 to 0.3: how much the glass bulges.',
+    },
+    {
+      name: 'scanline',
+      type: 'number',
+      default: '3',
+      description: 'Height of one scanline in CSS pixels.',
+    },
+    {
+      name: 'scanlineStrength',
+      type: 'number',
+      default: '0.45',
+      description: 'From 0 to 1: how dark the gaps between scanlines are.',
+    },
+    {
+      name: 'flicker',
+      type: 'number',
+      default: '0.04',
+      description:
+        'From 0 to 0.2: brightness wobble per frame. Zero under reduced motion.',
+    },
+    {
+      name: 'tint',
+      type: 'string',
+      default: '"white"',
+      description:
+        'Phosphor colour the picture is multiplied by. Any CSS colour.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'The dark around and behind the tube. Any CSS colour.',
+    },
+  ]}
+/>

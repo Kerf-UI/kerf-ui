@@ -1,0 +1,95 @@
+---
+title: Action Tiles
+description: The two big actions of a money app as two big tiles. Press one and its arrow flies off and a new one comes in.
+category: application
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Each tile is a `<button>`: an arrow and a word. Press one and the tile dips, its arrow shoots off along its own direction (Request down and in, Withdraw up and out) and a new one comes in from the opposite corner with a small bounce. A short line under the word says what just happened, with the part before its first space set in `tone`, then tucks itself away after two seconds. The tiles take the theme's foreground colour, so they invert with the theme.
+
+`onAction` receives `"request"` or `"withdraw"` on a real press. While nobody is on it, an arrow plays every few seconds, silently and without calling `onAction`; set `autoplay` to `false` in your app. Everything pauses off screen. Under reduced motion the arrow and the note change without travelling and nothing plays by itself. The sound is synthesised on the first press and muted by `<html data-kerf-mute="1">`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'request',
+      type: 'string',
+      default: '"Request"',
+      description: 'The left tile’s word.',
+    },
+    {
+      name: 'withdraw',
+      type: 'string',
+      default: '"Withdraw"',
+      description: 'The right tile’s word.',
+    },
+    {
+      name: 'requestNote',
+      type: 'string',
+      default: '"€640 link copied"',
+      description:
+        'What the left tile says once pressed. The part before the first space is set in colour.',
+    },
+    {
+      name: 'withdrawNote',
+      type: 'string',
+      default: '"€1,200 on its way"',
+      description: 'What the right tile says once pressed.',
+    },
+    {
+      name: 'tone',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Colour of the amount in the note.',
+    },
+    {
+      name: 'radius',
+      type: 'number',
+      default: '42',
+      description: 'The tiles’ corner radius, in pixels.',
+    },
+    {
+      name: 'onAction',
+      type: '(which: "request" | "withdraw") => void',
+      description: 'Called on a real press.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      default: 'true',
+      description: 'A soft tap and a short rising or falling note.',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'true',
+      description: 'An arrow plays by itself, silently, while nobody is on it.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

@@ -1,0 +1,128 @@
+---
+title: Download Button
+description: A download button that is its own progress bar. It fills as bytes arrive, shrinks to a circle with a check, then opens to "Open file". On failure it drains, shakes and offers "Retry".
+category: actions
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import FailureReact from './examples/failure.tsx'
+import FailureSvelte from './examples/failure.svelte'
+import failureReact from './examples/failure.tsx?raw'
+import failureSvelte from './examples/failure.svelte?raw'
+import CompactReact from './examples/compact.tsx'
+import CompactSvelte from './examples/compact.svelte'
+import compactReact from './examples/compact.tsx?raw'
+import compactSvelte from './examples/compact.svelte?raw'
+
+<Preview labels={['Success', 'Failure and retry', 'Compact']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={failureReact} svelteCode={failureSvelte}>
+    <FailureReact slot="react" client:visible />
+    <FailureSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={compactReact} svelteCode={compactSvelte}>
+    <CompactReact slot="react" client:visible />
+    <CompactSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass `action`, a function that returns a promise. It receives a `report` callback: call `report(0.42)` as bytes arrive and the fill and the percentage follow, easing between values so a bursty stream still looks smooth. Resolve means downloaded, reject means failed, and the message of the error becomes the line under the button. When the promise resolves the pill runs to 100%, shrinks to a circle, draws a check and opens to `doneLabel`. Pressing it then calls `onOpen`.
+
+The width springs to the exact width of the next state, so nothing jumps. The result is announced to screen readers, a second press while it is running is ignored, and it works with Enter and Space.
+
+Without `action` it runs a demo download; `fail` decides which tries break. `autoplay` makes it press itself while nobody is on it, and `resetAfter` brings the idle label back after a success. Under reduced motion the spring, the shake and the easing are dropped; the colours, the percentage and the icons still change.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'action',
+      type: '(report: (progress: number) => void) => Promise<unknown>',
+      description:
+        'Runs when the button is pressed. Call report with a number from 0 to 1 as the download advances. Resolve is a success, reject is a failure. Without it the button runs a demo.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '"Download"',
+      description: 'The idle label.',
+    },
+    {
+      name: 'doneLabel',
+      type: 'string',
+      default: '"Open file"',
+      description: 'The label once the file is there.',
+    },
+    {
+      name: 'meta',
+      type: 'string',
+      default: '"kerf-ui-kit.zip · 24 MB"',
+      description: 'The line under the button while it is idle.',
+    },
+    {
+      name: 'onOpen',
+      type: '() => void',
+      description: 'Called when the finished button is pressed.',
+    },
+    {
+      name: 'variant',
+      type: '"primary" | "secondary"',
+      default: '"primary"',
+      description:
+        'The idle colour. Success is always green and failure is destructive.',
+    },
+    {
+      name: 'size',
+      type: '"md" | "sm"',
+      default: '"md"',
+      description: 'A 56px pill, or a compact 40px one.',
+    },
+    {
+      name: 'resetAfter',
+      type: 'number',
+      default: '0',
+      description:
+        'Back to the idle label this many milliseconds after a success. 0 keeps "Open file".',
+    },
+    {
+      name: 'autoplay',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Presses itself while nobody is on it. Stops when a pointer or the keyboard arrives, pauses off screen, never runs under reduced motion.',
+    },
+    {
+      name: 'fail',
+      type: '"alternate" | "never" | "always"',
+      default: '"never"',
+      description: 'Demo only: which tries fail.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '2600',
+      description:
+        'Demo only: how long the fake download takes, in milliseconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

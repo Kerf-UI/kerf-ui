@@ -1,0 +1,91 @@
+---
+title: Orbiting Circles
+description: Items that circle a centre point, each kept upright. The motion is a CSS animation, so it costs nothing per frame.
+category: layout
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import RingsReact from './examples/rings.tsx'
+import RingsSvelte from './examples/rings.svelte'
+import ringsReact from './examples/rings.tsx?raw'
+import ringsSvelte from './examples/rings.svelte?raw'
+import DotsReact from './examples/dots.tsx'
+import DotsSvelte from './examples/dots.svelte'
+import dotsReact from './examples/dots.tsx?raw'
+import dotsSvelte from './examples/dots.svelte?raw'
+
+<Preview labels={['Two rings', 'Dots']}>
+  <Variant reactCode={ringsReact} svelteCode={ringsSvelte}>
+    <RingsReact slot="react" client:visible />
+    <RingsSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={dotsReact} svelteCode={dotsSvelte}>
+    <DotsReact slot="react" client:visible />
+    <DotsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Place `OrbitingCircles` in a `relative` parent with a size of its own: the orbit is centred in it. Every direct child becomes one item, sized to `iconSize` and spread evenly around the circle; add or remove children and the angles follow. Stack several `OrbitingCircles` with different radii for rings.
+
+A small script gives each item its angle, so the items appear once the page is interactive. After that the turning is a pure CSS animation: no frames run in JavaScript. With reduced motion the items stay where they are. The ring is decorative and hidden from screen readers; give meaningful items their own labels.
+
+### Kerf's touch
+
+The ring takes the theme's `border` colour, so it reads in light and dark alike.
+
+### Under the hood
+
+The items turn on the compositor (`transform` only, `will-change` while they move). A single `IntersectionObserver` pauses the animation when the orbit leaves the screen, and `contain: layout style` keeps the items from affecting the page. With reduced motion the animation and its layer hint are dropped.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'radius',
+      type: 'number',
+      default: '160',
+      description: 'Radius of the orbit, in pixels.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '20',
+      description: 'Seconds for one full turn.',
+    },
+    {
+      name: 'iconSize',
+      type: 'number',
+      default: '30',
+      description: 'Width and height given to every item, in pixels.',
+    },
+    {
+      name: 'reverse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Orbit the other way.',
+    },
+    {
+      name: 'path',
+      type: 'boolean',
+      default: 'true',
+      description: 'Draw the orbit as a thin circle.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

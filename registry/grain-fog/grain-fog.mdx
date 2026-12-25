@@ -1,0 +1,78 @@
+---
+title: Grain Fog
+description: Five sheets of fog sliding toward the camera, with film grain over them. A fragment shader for hero backgrounds, at half resolution by default.
+category: shaders
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import GrainFogHeroReact from './examples/hero.tsx'
+import GrainFogHeroSvelte from './examples/hero.svelte'
+import heroReact from './examples/hero.tsx?raw'
+import heroSvelte from './examples/hero.svelte?raw'
+import GrainFogDuskReact from './examples/dusk.tsx'
+import GrainFogDuskSvelte from './examples/dusk.svelte'
+import duskReact from './examples/dusk.tsx?raw'
+import duskSvelte from './examples/dusk.svelte?raw'
+
+<Preview labels={['Hero headline', 'Dusk']}>
+  <Variant reactCode={heroReact} svelteCode={heroSvelte}>
+    <GrainFogHeroReact slot="react" client:visible />
+    <GrainFogHeroSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={duskReact} svelteCode={duskSvelte}>
+    <GrainFogDuskReact slot="react" client:visible />
+    <GrainFogDuskSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the fog, so it works as a hero background; the fog is heavier near the bottom and thin at the top. `color` and `background` take any CSS colour, theme variables included, and follow a theme switch. It pauses off screen and holds still under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is a slow drift.',
+    },
+    {
+      name: 'density',
+      type: 'number',
+      default: '0.7',
+      description: 'From 0 to 1: how thick the fog is.',
+    },
+    {
+      name: 'grain',
+      type: 'number',
+      default: '0.07',
+      description: 'Film grain, from 0 to 0.2.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--foreground)"',
+      description: 'Fog colour.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"var(--background)"',
+      description: 'Background colour.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '0.5',
+      description: 'Fraction of the device pixels to render.',
+    },
+  ]}
+/>

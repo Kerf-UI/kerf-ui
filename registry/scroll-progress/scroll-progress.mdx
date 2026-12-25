@@ -1,0 +1,56 @@
+---
+title: Scroll Progress
+description: A thin bar that fills as you scroll. Follows the page, or any scroll container you point it at.
+category: feedback
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ContainerReact from './examples/container.tsx'
+import ContainerSvelte from './examples/container.svelte'
+import containerReact from './examples/container.tsx?raw'
+import containerSvelte from './examples/container.svelte?raw'
+
+<Preview>
+  <Variant reactCode={containerReact} svelteCode={containerSvelte}>
+    <ContainerReact slot="react" client:visible />
+    <ContainerSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+By default the bar is fixed to the top of the viewport and follows the page. To follow a scrolling box instead, put the bar inside it and pass `container="parent"`: it finds the nearest scrollable ancestor and sticks to its top edge, as in the demo above. You can also pass an element or a CSS selector; the bar then sticks to the top of its own scroller, so place it where you want it.
+
+It listens to `scroll` passively and writes one `transform`, so it costs next to nothing. The bar is decorative and hidden from assistive technology. It runs a gradient from `primary` to `highlight`; override it with `class`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'container',
+      type: '"window" | "parent" | HTMLElement | string',
+      default: '"window"',
+      description:
+        'What to follow: the page, the nearest scrollable ancestor, an element, or a CSS selector.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The bar is the one red element: a gradient from `--primary` to `--highlight`, three pixels tall, in theme tokens only.
+
+## Under the hood
+
+Scroll events only mark a bar dirty. One shared `requestAnimationFrame` callback, for every bar on the page, then reads the scroller and writes the `transform` together, once per frame, so reads and writes never interleave and a burst of scroll events costs one update. A write is skipped when the progress, rounded to four decimals, has not changed.

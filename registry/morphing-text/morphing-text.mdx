@@ -1,0 +1,70 @@
+---
+title: Morphing Text
+description: One text melts into the next like liquid. A blur and an SVG threshold filter do the melting; a small loop drives it.
+category: text
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview labels={['Default']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the texts. The component is a full-width, centred block with a large bold default size; change that with `class`, as in any element. Its height is that of the tallest text, so nothing around it jumps.
+
+Each instance carries its own SVG filter, so several can live on one page. The effect is a CSS filter applied to HTML text: browsers other than Chrome and Firefox render it less reliably, so check Safari before you rely on it. Screen readers get the list of texts once. The loop stops off screen, and under reduced motion the first text stays.
+
+## Kerf's touch
+
+The text takes the theme's foreground and font, so it reads in light and dark. Nothing else is added: the melt is the point.
+
+## Under the hood
+
+The two texts are written once per morph instead of every frame (a text write forces layout), blur and opacity are rounded to short strings, and the loop also pauses in a hidden tab, not only off screen.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'texts',
+      type: 'string[]',
+      description: 'The texts to melt through, in order, looping.',
+    },
+    {
+      name: 'morphTime',
+      type: 'number',
+      default: '1.5',
+      description: 'Time one text takes to melt into the next, in seconds.',
+    },
+    {
+      name: 'cooldownTime',
+      type: 'number',
+      default: '0.5',
+      description: 'Time a text rests before the next morph, in seconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

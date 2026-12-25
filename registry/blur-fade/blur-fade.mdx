@@ -1,0 +1,107 @@
+---
+title: Blur Fade
+description: Content that fades in out of a blur, on mount or as it scrolls into view. One IntersectionObserver and a CSS transition.
+category: layout
+tags: [scroll]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import TilesReact from './examples/tiles.tsx'
+import TilesSvelte from './examples/tiles.svelte'
+import tilesReact from './examples/tiles.tsx?raw'
+import tilesSvelte from './examples/tiles.svelte?raw'
+import TextReact from './examples/text.tsx'
+import TextSvelte from './examples/text.svelte'
+import textReact from './examples/text.tsx?raw'
+import textSvelte from './examples/text.svelte?raw'
+
+<Preview labels={['Tiles', 'Text']}>
+  <Variant reactCode={tilesReact} svelteCode={tilesSvelte}>
+    <TilesReact slot="react" client:visible />
+    <TilesSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={textReact} svelteCode={textSvelte}>
+    <TextReact slot="react" client:visible />
+    <TextSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap anything. It starts blurred, transparent and a few pixels off, then settles. Stagger a list by giving each item a larger `delay`. With `inView` it waits until the element is inside the viewport; without it, it appears as soon as it mounts.
+
+Everything after mount is a CSS transition, so there is no animation library. Under reduced motion the content is simply shown, and without JavaScript it is never hidden.
+
+## Kerf's touch
+
+Opacity and blur settle on an ease-out; the travel uses Kerf's soft spring (`cubic-bezier(.3,1.25,.4,1)`), so elements land with a little give.
+
+## Under the hood
+
+Pure CSS: only `opacity`, `filter` and `transform` animate. `will-change` applies to the hidden state only, so once an element has appeared it releases its layer. Still no client JavaScript beyond the visibility toggle.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Seconds before the fade starts.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '0.6',
+      description: 'Seconds the fade lasts.',
+    },
+    {
+      name: 'offset',
+      type: 'number',
+      default: '12',
+      description: 'Pixels it travels while appearing.',
+    },
+    {
+      name: 'direction',
+      type: '"up" | "down" | "left" | "right"',
+      default: '"down"',
+      description: 'The way it moves: "down" starts above and moves down.',
+    },
+    {
+      name: 'blur',
+      type: 'string',
+      default: '"8px"',
+      description: 'The starting blur, any CSS length.',
+    },
+    {
+      name: 'inView',
+      type: 'boolean',
+      default: 'false',
+      description: 'Wait until the element scrolls into view.',
+    },
+    {
+      name: 'inViewMargin',
+      type: 'string',
+      default: '"-50px"',
+      description:
+        'The observer’s `rootMargin`. A negative margin waits until the element is well inside.',
+    },
+    {
+      name: 'once',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Appear once and stay. Set to `false` to hide again each time it leaves the viewport.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Extra classes, merged with the component’s own. `className` in React.',
+    },
+  ]}
+/>

@@ -1,0 +1,71 @@
+---
+title: Sparkles Text
+description: Text with small stars that twinkle over it, one after another, in the theme's accent colours.
+category: text
+tags: [loop]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CustomReact from './examples/custom.tsx'
+import CustomSvelte from './examples/custom.svelte'
+import customReact from './examples/custom.tsx?raw'
+import customSvelte from './examples/custom.svelte?raw'
+
+<Preview labels={['Default', 'More stars, more colours']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" client:visible />
+    <CustomSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap the words and set the size and colour with classes. Stars appear at random places over the text. Each one twinkles, rests, then moves somewhere else with a new colour and size, so the pattern never repeats. By default they are the theme's `--primary` and `--highlight`, which follow a theme switch.
+
+Each star is a CSS animation, so the page does no per-frame work; JavaScript only picks the next spot. The stars are hidden from screen readers, which read the text alone. For visitors who ask for reduced motion, the stars stay lit and still.
+
+## Kerf's touch
+
+Each star pops in on Kerf's overshoot curve (`cubic-bezier(.3, 1.5, .4, 1)`) and fades out on a plain ease, and the default palette is just the theme's two accents, red first. Nothing else is decorated.
+
+## Under the hood
+
+A star only animates `opacity`, `scale` and `rotate`, so the page does no layout or per-frame script work; JavaScript runs once per star per cycle, to pick its next spot. New in this pass: one `IntersectionObserver` pauses every star while the text is off screen (CSS animations otherwise keep running there), the star layer is `contain: layout style` so a moved star never reflows the text, and `will-change` is set only on the stars.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'count',
+      type: 'number',
+      default: '10',
+      description: 'How many stars are on the text at once.',
+    },
+    {
+      name: 'colors',
+      type: 'string[]',
+      default: "['var(--primary)', 'var(--highlight)']",
+      description: 'Colours the stars are picked from, any CSS colour.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

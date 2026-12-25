@@ -1,0 +1,107 @@
+---
+title: Hyper Text
+description: Text that scrambles into place letter by letter, on load, on view or whenever you hover it.
+category: text
+tags: [hover]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CharactersReact from './examples/characters.tsx'
+import CharactersSvelte from './examples/characters.svelte'
+import charactersReact from './examples/characters.tsx?raw'
+import charactersSvelte from './examples/characters.svelte?raw'
+
+<Preview labels={['Default', 'Custom characters']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={charactersReact} svelteCode={charactersSvelte}>
+    <CharactersReact slot="react" client:visible />
+    <CharactersSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the text as the content (the `text` prop in Svelte). The letters settle from left to right while the rest keep changing; spaces stay put. Only the text itself is rewritten, so the element keeps its box.
+
+The default face is monospace, so the scramble never makes the line jump. Pass a font class if you prefer your own and accept some jitter. Screen readers get the real text, not the scramble. Under reduced motion the text is shown as is.
+
+## Kerf's touch
+
+The text turns primary red while the letters move and eases back to ink once the last one lands: red marks the one thing that is happening. The core sets `data-scrambling` on the root for the duration, so you can restyle it with `data-[scrambling]:text-…`.
+
+## Under the hood
+
+- One animation loop and one IntersectionObserver serve every instance on the page, and the loop stops when nothing is scrambling.
+- A frame builds its string from a cached prefix (the letters already settled) plus the random tail; the letter plan and character pool are cached per text and per set. Nothing else is allocated.
+- A scramble that scrolls out of view settles at once instead of spending frames. Under reduced motion the text is shown as is.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'string',
+      description:
+        'The text that settles at the end. Named `text` in Svelte, where `children` is for snippets.',
+    },
+    {
+      name: 'as',
+      type: '"div" | "span" | "p" | "h1" … "h6" | "li"',
+      default: '"div"',
+      description: 'The element to render.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '800',
+      description: 'Time the scramble takes, in milliseconds.',
+    },
+    {
+      name: 'delay',
+      type: 'number',
+      default: '0',
+      description: 'Wait before the first scramble, in milliseconds.',
+    },
+    {
+      name: 'startOnView',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Wait for the text to scroll into view before the first scramble.',
+    },
+    {
+      name: 'animateOnHover',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Scramble again when the pointer enters or the element gets focus.',
+    },
+    {
+      name: 'characterSet',
+      type: 'string | string[]',
+      default: '"ABC…Z"',
+      description: 'The characters the scramble draws from.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

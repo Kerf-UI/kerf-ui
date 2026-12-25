@@ -1,0 +1,39 @@
+{
+  "name": "@kerfui/cli",
+  "version": "0.2.0",
+  "description": "Adds Kerf UI components to a React or Svelte project: the source is copied in, yours to change.",
+  "keywords": [
+    "kerf",
+    "kerf-ui",
+    "components",
+    "react",
+    "svelte",
+    "tailwind",
+    "cli"
+  ],
+  "homepage": "https://kerfui.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kerf-UI/kerf-ui.git",
+    "directory": "cli"
+  },
+  "bugs": "https://github.com/Kerf-UI/kerf-ui/issues",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "bin": {
+    "kerf": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --target node --outfile dist/index.js",
+    "prepublishOnly": "bun run build"
+  }
+}

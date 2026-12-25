@@ -1,0 +1,73 @@
+---
+title: Mesh Gradient
+description: Four colours drifting into each other through domain-warped noise, with a touch of film grain. A fragment shader, at half resolution by default.
+category: shaders
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+registryDependencies: [shader]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import PaletteReact from './examples/palette.tsx'
+import PaletteSvelte from './examples/palette.svelte'
+import paletteReact from './examples/palette.tsx?raw'
+import paletteSvelte from './examples/palette.svelte?raw'
+
+<Preview labels={['Theme colours', 'Your palette']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={paletteReact} svelteCode={paletteSvelte}>
+    <PaletteReact slot="react" client:visible />
+    <PaletteSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size. Children sit above the gradient, so it works as a hero background. Colours take any CSS colour, theme variables included, and follow a theme switch. The gradient pauses off screen and holds still under reduced motion; without WebGL 2 it falls back to a CSS gradient of the same colours.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'colors',
+      type: 'string[]',
+      default:
+        '["var(--background)", "var(--muted)", "var(--primary)", "var(--foreground)"]',
+      description: 'Two to four colours. Fewer than four repeat the last one.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: '1 is a slow drift.',
+    },
+    {
+      name: 'warp',
+      type: 'number',
+      default: '1',
+      description: 'How much the noise bends the gradient. 0 is a plain blend.',
+    },
+    {
+      name: 'grain',
+      type: 'number',
+      default: '0.06',
+      description: 'Film grain, from 0 to 0.2.',
+    },
+    {
+      name: 'resolution',
+      type: 'number',
+      default: '0.5',
+      description: 'Fraction of the device pixels to render.',
+    },
+  ]}
+/>

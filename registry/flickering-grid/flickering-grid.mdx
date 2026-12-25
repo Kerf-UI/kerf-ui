@@ -1,0 +1,102 @@
+---
+title: Flickering Grid
+description: A field of small squares that flicker at random, drawn on a canvas. It repaints only what changes and stops off screen.
+category: effects
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import RadialReact from './examples/radial.tsx'
+import RadialSvelte from './examples/radial.svelte'
+import radialReact from './examples/radial.tsx?raw'
+import radialSvelte from './examples/radial.svelte?raw'
+
+<Preview labels={['Full', 'Radial fade']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={radialReact} svelteCode={radialSvelte}>
+    <RadialReact slot="react" client:visible />
+    <RadialSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size, or place it with `absolute inset-0` in a positioned parent: the canvas fills the element. `color` takes any CSS colour, theme variables included, and follows a theme switch on its own. With `width` and `height` the canvas keeps a fixed size instead.
+
+Each frame repaints only the squares that changed, and the animation stops while the grid is off screen or when the visitor asks for reduced motion.
+
+## Kerf's touch
+
+`color` goes through the hidden probe that every canvas component in Kerf copies: whatever the colour's syntax, theme variables included, it is resolved in place and repainted on a light/dark switch. Nothing else is added on purpose: the grid is a texture, and Kerf's red is kept for the one element that needs attention.
+
+## Under the hood
+
+- One animation loop serves every grid on the page. Six grids used to register six `requestAnimationFrame` callbacks per frame; they now register one, and it stops when none is on screen.
+- The backing store is capped at 2x. On a 3x screen a 1000 by 600 grid went from 5.4 million pixels to 2.4 million (-56%); squares a few pixels wide look the same.
+- A resize repaints with the colour it already has instead of reading the probe's computed style and a pixel back from a canvas each time.
+- Each frame still touches only the squares that flipped, with no allocation in the loop. The grid is paused off screen, in a hidden tab and under reduced motion.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'squareSize',
+      type: 'number',
+      default: '4',
+      description: 'Side of one square, in pixels.',
+    },
+    {
+      name: 'gridGap',
+      type: 'number',
+      default: '6',
+      description: 'Space between squares, in pixels.',
+    },
+    {
+      name: 'flickerChance',
+      type: 'number',
+      default: '0.3',
+      description: 'Chance per second that a square changes.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"currentColor"',
+      description: 'Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'maxOpacity',
+      type: 'number',
+      default: '0.3',
+      description: 'Highest opacity of a square, from 0 to 1.',
+    },
+    {
+      name: 'width',
+      type: 'number',
+      description: 'Fixed width in pixels. Fills the element when left out.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      description: 'Fixed height in pixels. Fills the element when left out.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

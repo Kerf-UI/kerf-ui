@@ -1,0 +1,86 @@
+---
+title: Ribbon Trail
+description: A soft ribbon that follows the pointer, or flies a figure-eight when it is away. It sits behind your content and sleeps when it is still or off screen.
+category: effects
+tags: [pointer, loop, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import WideReact from './examples/wide.tsx'
+import WideSvelte from './examples/wide.svelte'
+import wideReact from './examples/wide.tsx?raw'
+import wideSvelte from './examples/wide.svelte?raw'
+
+<Preview labels={['Default', 'Wide']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={wideReact} svelteCode={wideSvelte}>
+    <WideReact slot="react" client:visible />
+    <WideSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size: the component fills its parent (`h-full w-full`). Move the pointer over it and a chain of points chases the cursor, each easing toward the one in front, drawn as one strip that tapers to nothing at the tail. With the pointer away it flies a slow figure-eight; turn that off with `autopilot={false}` and it rests where the pointer left it.
+
+Children sit on top of the ribbon and let the pointer through (`pointer-events-none`). The background is transparent, so the ribbon takes the colour of whatever is behind it; `background` sets one.
+
+Easing uses the frame time, so the ribbon feels the same on a 60 Hz and a 120 Hz screen. All ribbons on a page share one animation loop, which sleeps when every ribbon is still, off screen or in a hidden tab. Under reduced motion the ribbon is a still curve.
+
+## The Kerf touch
+
+The ribbon is `--primary`, the Kerf red, with a hairline of `--foreground` down its middle: the kerf, a saw cut. Both follow light and dark on their own. `color` replaces the red; the hairline stays ink.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'color',
+      type: 'string',
+      default: '"var(--primary)"',
+      description: 'Ribbon colour, any CSS colour, theme variables included.',
+    },
+    {
+      name: 'width',
+      type: 'number',
+      default: '22',
+      description: 'Widest point of the ribbon, in pixels.',
+    },
+    {
+      name: 'length',
+      type: 'number',
+      default: '34',
+      description:
+        'How many points the ribbon remembers. More points, a longer trail.',
+    },
+    {
+      name: 'autopilot',
+      type: 'boolean',
+      default: 'true',
+      description: 'Fly a figure-eight while the pointer is away.',
+    },
+    {
+      name: 'background',
+      type: 'string',
+      default: '"transparent"',
+      description: 'CSS background of the area.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

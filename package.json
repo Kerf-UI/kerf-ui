@@ -1,0 +1,51 @@
+{
+  "name": "kerf-ui",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "license": "MIT",
+  "repository": "github:Kerf-UI/kerf-ui",
+  "homepage": "https://kerfui.com",
+  "scripts": {
+    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write \"**/*.{ts,tsx,astro,svelte,md,mdx,json,css}\"",
+    "test": "bun scripts/build-registry.ts && bun test",
+    "registry:build": "bun scripts/build-registry.ts",
+    "new": "bun scripts/new-component.ts",
+    "cli:build": "cd cli && bun run build"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "cobe": "^2.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rough-notation": "^0.5.1",
+    "shiki": "^4.6.1",
+    "svelte": "^5.61.1",
+    "svg-dotted-map": "^2.1.0",
+    "tailwind-variants": "^4.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@types/bun": "^1.5.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^6",
+    "typescript-eslint": "^8.76.0",
+    "yaml": "^2.9.1"
+  }
+}

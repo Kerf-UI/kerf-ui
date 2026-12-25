@@ -1,0 +1,68 @@
+---
+title: Structured Output
+description: An answer in JSON whose fields are checked one by one. A small blade saws in the margin of the current one, then leaves a tick or a cross and the reason.
+category: ai
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import ErrorsReact from './examples/errors.tsx'
+import ErrorsSvelte from './examples/errors.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import errorsReact from './examples/errors.tsx?raw'
+import errorsSvelte from './examples/errors.svelte?raw'
+
+<Preview labels={['Being checked', 'With errors']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={errorsReact} svelteCode={errorsSvelte}>
+    <ErrorsReact slot="react" client:visible />
+    <ErrorsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+The component draws the check, it does not run it: give it the `value`, the `fields` to show and the `status` of each one, and update them as your own validation goes. The first field that is still `pending` is the one being checked.
+
+A `path` goes into the value with dots, `customer.email` or `items.0.sku`. A field that is not in the value reads as missing. Add an `issue` to an invalid field to say what is wrong: it opens under the line.
+
+The copy button takes the whole value, not only the fields on show. Screen readers hear the result once, when the check is over. Under reduced motion nothing moves.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'title',
+      type: 'string',
+      description:
+        'Required. What the value is, such as the name of its schema.',
+    },
+    {
+      name: 'value',
+      type: 'Record<string, unknown>',
+      description: 'Required. The answer.',
+    },
+    {
+      name: 'fields',
+      type: 'StructuredOutputField[]',
+      description:
+        "Required. The fields to show, in order: { path, status, label?, issue? }. The status is 'pending', 'valid' or 'invalid'.",
+    },
+    {
+      name: 'onRetry',
+      type: '() => void',
+      description:
+        'Shows a button to check again, and is called when it is pressed.',
+    },
+  ]}
+/>

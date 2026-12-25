@@ -1,0 +1,76 @@
+---
+title: Progressive Blur
+description: A blur that grows toward an edge, to fade out a scrolling list or sit under text on a picture.
+category: surfaces
+tags: [media, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ListReact from './examples/list.tsx'
+import ListSvelte from './examples/list.svelte'
+import listReact from './examples/list.tsx?raw'
+import listSvelte from './examples/list.svelte?raw'
+import BothReact from './examples/both.tsx'
+import BothSvelte from './examples/both.svelte'
+import bothReact from './examples/both.tsx?raw'
+import bothSvelte from './examples/both.svelte?raw'
+
+<Preview labels={['Bottom edge', 'Both edges']}>
+  <Variant reactCode={listReact} svelteCode={listSvelte}>
+    <ListReact slot="react" />
+    <ListSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={bothReact} svelteCode={bothSvelte}>
+    <BothReact slot="react" />
+    <BothSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put it in a `relative` parent, after the content it covers. It is a stack of `backdrop-filter` layers, each seen through a band of a gradient mask, so the blur ramps up smoothly instead of starting with a visible line. Pure CSS: no JavaScript, and it never takes clicks or focus.
+
+Scrolling content under it stays blurred at the edge, which tells the reader there is more. Each extra level costs a layer the browser has to blur, so keep the list short on large areas.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'position',
+      type: "'top' | 'bottom' | 'both'",
+      default: "'bottom'",
+      description:
+        'Which edge of the parent is blurred. "both" draws one band on each edge.',
+    },
+    {
+      name: 'height',
+      type: 'string',
+      default: "'30%'",
+      description: 'Height of each band: any CSS length.',
+    },
+    {
+      name: 'blurLevels',
+      type: 'number[]',
+      default: '[1, 2, 4, 8, 16, 32]',
+      description:
+        'Blur radius of each layer in pixels, from the clearest to the blurriest. Doubling steps look smoothest.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for each band. React uses className.',
+    },
+  ]}
+/>
+
+### Kerf's touch
+
+None on purpose: a blur is infrastructure, so it stays neutral and takes the colours of whatever it sits on. It reads the same in light and dark.
+
+### Under the hood
+
+It is pure CSS and nothing moves, so the work is in what the browser has to blur. The band is now contained (`contain: layout paint style`), so the blurred layers are painted on their own and never invalidate the page around them. No API change.

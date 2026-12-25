@@ -1,0 +1,116 @@
+---
+title: Marquee
+description: Content that loops forever, in a row or a column. Pure CSS, with an option to pause on hover.
+category: layout
+tags: [hover, loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ReviewsReact from './examples/reviews.tsx'
+import ReviewsSvelte from './examples/reviews.svelte'
+import reviewsReact from './examples/reviews.tsx?raw'
+import reviewsSvelte from './examples/reviews.svelte?raw'
+import VerticalReact from './examples/vertical.tsx'
+import VerticalSvelte from './examples/vertical.svelte'
+import verticalReact from './examples/vertical.tsx?raw'
+import verticalSvelte from './examples/vertical.svelte?raw'
+import MarksReact from './examples/marks.tsx'
+import MarksSvelte from './examples/marks.svelte'
+import marksReact from './examples/marks.tsx?raw'
+import marksSvelte from './examples/marks.svelte?raw'
+import ThreeDReact from './examples/three-d.tsx'
+import ThreeDSvelte from './examples/three-d.svelte'
+import threeDReact from './examples/three-d.tsx?raw'
+import threeDSvelte from './examples/three-d.svelte?raw'
+
+<Preview labels={['Reviews', 'Vertical', 'Marks', '3D']}>
+  <Variant reactCode={reviewsReact} svelteCode={reviewsSvelte}>
+    <ReviewsReact slot="react" />
+    <ReviewsSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={verticalReact} svelteCode={verticalSvelte}>
+    <VerticalReact slot="react" />
+    <VerticalSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={marksReact} svelteCode={marksSvelte}>
+    <MarksReact slot="react" />
+    <MarksSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={threeDReact} svelteCode={threeDSvelte}>
+    <ThreeDReact slot="react" />
+    <ThreeDSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Put the items inside `Marquee`; it repeats them `repeat` times and slides the copies by exactly one copy's length, so the loop has no seam. The motion is a CSS animation: nothing runs in JavaScript and it works before hydration. The copies are hidden from screen readers and from Tab, and with reduced motion the marquee stops and the first copy can be scrolled by hand.
+
+Use `fade` to soften both ends with a mask (it works on any background), `reverse` to run the other way and `vertical` for a column. A vertical marquee needs a height from its parent. Several marquees side by side stay in step because they share the same `duration`.
+
+### Kerf's touch
+
+The fade mask works on any theme background, and the `group/marquee` name keeps a marquee inside a hoverable card (a bento card, say) from pausing when the card is hovered.
+
+### Under the hood
+
+Still no JavaScript. Each copy moves with `transform` only, on its own compositor layer (`will-change: transform`, dropped under reduced motion), and the root is `contain: layout paint` so the moving copies never trigger layout or paint outside the marquee.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'reverse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Run the other way.',
+    },
+    {
+      name: 'pauseOnHover',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Pause while the pointer is over the marquee or focus is inside it.',
+    },
+    {
+      name: 'vertical',
+      type: 'boolean',
+      default: 'false',
+      description: 'Scroll top to bottom instead of left to right.',
+    },
+    {
+      name: 'fade',
+      type: 'boolean',
+      default: 'false',
+      description: 'Fade both ends into the background with a mask.',
+    },
+    {
+      name: 'repeat',
+      type: 'number',
+      default: '4',
+      description:
+        'How many copies to loop. Raise it when the content is narrower than the marquee.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '40',
+      description:
+        'Seconds for one full loop. A `[--duration:20s]` class works too.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React. Set `[--gap:2rem]` to change the gap.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

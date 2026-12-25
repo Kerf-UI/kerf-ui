@@ -1,0 +1,97 @@
+---
+title: Glyph Matrix
+description: A grid of glyphs that shift at random, drawn on a canvas. It repaints a few cells per tick and stops off screen.
+category: effects
+tags: [loop, background, canvas]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it a size, or place it with `absolute inset-0` in a positioned parent: the canvas fills the element. The glyphs take the text colour of the element, which is the theme's foreground by default. Set `color` or a `text-*` class to change it. It follows a theme switch on its own.
+
+Each tick changes only a share of the cells (`mutationRate`) and the canvas stops while it is off screen. For visitors who ask for reduced motion it draws one still frame.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'glyphs',
+      type: 'string',
+      default: '"01·•+*/\\\\<>="',
+      description: 'Characters to pick from at random.',
+    },
+    {
+      name: 'cellSize',
+      type: 'number',
+      default: '14',
+      description: 'Size of one cell in pixels. The font is 2 pixels smaller.',
+    },
+    {
+      name: 'mutationRate',
+      type: 'number',
+      default: '0.04',
+      description: 'Share of the cells, from 0 to 1, that change on each tick.',
+    },
+    {
+      name: 'interval',
+      type: 'number',
+      default: '90',
+      description: 'Milliseconds between two ticks.',
+    },
+    {
+      name: 'fadeBottom',
+      type: 'number',
+      default: '0.6',
+      description:
+        'How far the glyphs fade toward the bottom, from 0 (not at all) to 1.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"currentColor"',
+      description: 'Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'accent',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Lights the cell that changed last in the theme’s red. New in Kerf.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The glyphs are set in the theme's mono face (Red Hat Mono). On every tick the newest cell lights up in the theme's red and goes back to ink on the next one: the one thing in the grid that means "now". Set `accent={false}` for the plain grid.
+
+## Under the hood
+
+- A tick repaints only the cells that changed (clear one cell, draw one glyph), not the whole grid: about 130 glyph draws per tick on a 800 × 400 canvas instead of about 1,650.
+- Every mounted matrix shares one animation frame, which stops when none is visible. Hidden tabs and off-screen canvases pause too.
+- Cells are stored in typed arrays, the row fade is computed once per resize, and the backing store is capped at 2× pixel density.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

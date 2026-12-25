@@ -1,0 +1,78 @@
+---
+title: Light Rays
+description: Soft rays of light that sweep down from above. Pure CSS, the same markup on the server and in the browser.
+category: effects
+tags: [loop, background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Place it in a positioned parent: it fills the parent and clips to its rounded corners. Put your content above it with a `z-10` class. The colour defaults to a faint tint of the theme's highlight colour, and `color` takes any CSS value.
+
+The layout of the rays comes from a seeded generator, so a given `count` always draws the same rays and there is no flash on load. Each ray is animated by one shared CSS rule, with no JavaScript at runtime. For visitors who ask for reduced motion the rays stop and stay visible.
+
+## Kerf's touch
+
+The tint comes from the theme's highlight colour, so the rays read in light and dark. Performance: the rays animate only `rotate` and `opacity`, each on its own layer, and the old `mix-blend-screen` is gone: it made the browser re-read the backdrop of every ray on every frame, and plain alpha gives the same glow. The layer is contained and skipped while off screen (`content-visibility: auto`).
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'count',
+      type: 'number',
+      default: '7',
+      description: 'Number of rays. It also seeds their layout.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: '"color-mix(in srgb, var(--highlight) 20%, transparent)"',
+      description:
+        'Colour of the rays and glows. Any CSS colour, theme variables included.',
+    },
+    {
+      name: 'blur',
+      type: 'number',
+      default: '36',
+      description: 'Blur of each ray, in pixels.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '14',
+      description: 'Seconds for one cycle of the rays.',
+    },
+    {
+      name: 'length',
+      type: 'string',
+      default: '"70vh"',
+      description: 'Height of a ray, as any CSS length.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

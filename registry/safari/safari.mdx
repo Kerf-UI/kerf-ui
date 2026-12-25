@@ -1,0 +1,95 @@
+---
+title: Safari
+description: A browser window to frame a page or a screenshot. Drawn in HTML and coloured by the theme, so the address bar stays sharp at any size.
+category: mockups
+tags: [media, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import PageReact from './examples/page.tsx'
+import PageSvelte from './examples/page.svelte'
+import pageReact from './examples/page.tsx?raw'
+import pageSvelte from './examples/page.svelte?raw'
+import SimpleReact from './examples/simple.tsx'
+import SimpleSvelte from './examples/simple.svelte'
+import simpleReact from './examples/simple.tsx?raw'
+import simpleSvelte from './examples/simple.svelte?raw'
+import ImageReact from './examples/image.tsx'
+import ImageSvelte from './examples/image.svelte'
+import imageReact from './examples/image.tsx?raw'
+import imageSvelte from './examples/image.svelte?raw'
+
+<Preview labels={['Your own page', 'Simple', 'Image']}>
+  <Variant reactCode={pageReact} svelteCode={pageSvelte}>
+    <PageReact slot="react" />
+    <PageSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={simpleReact} svelteCode={simpleSvelte}>
+    <SimpleReact slot="react" />
+    <SimpleSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={imageReact} svelteCode={imageSvelte}>
+    <ImageReact slot="react" />
+    <ImageSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+The window fills the width of its parent and keeps its proportions. Everything in it is sized in `cqw`, so it scales as one piece when you resize it.
+
+The page is the children. It is a size container, so inside it 1cqw is 1% of the window's width: lay your content out in `cqw` and it scales with the window. Without children, `src` shows an image (cropped from the top) and `videoSrc` a looping muted video.
+
+Use `mode="simple"` to keep only the traffic lights and the address bar.
+
+## Kerf's touch
+
+The close light is Kerf red, the one point of colour in the window; the rest is theme tokens, so it reads in light and dark. It stays CSS only: the window is painted inside its own box (`contain: paint`) and images load lazily.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'url',
+      type: 'string',
+      default: "'kerfui.com'",
+      description: 'Address shown in the address bar.',
+    },
+    {
+      name: 'mode',
+      type: "'default' | 'simple'",
+      default: "'default'",
+      description:
+        'Whether the toolbar shows the navigation, share and tab buttons.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The page. A snippet in Svelte.',
+    },
+    {
+      name: 'src',
+      type: 'string',
+      description:
+        'Image for the page. Used when there are no children and no `videoSrc`.',
+    },
+    {
+      name: 'videoSrc',
+      type: 'string',
+      description:
+        'Looping, muted video for the page. Used when there are no children.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

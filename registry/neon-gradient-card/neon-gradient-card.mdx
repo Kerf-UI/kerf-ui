@@ -1,0 +1,95 @@
+---
+title: Neon Gradient Card
+description: A card with a gradient border that drifts slowly and glows. Pure CSS, in your theme colours.
+category: surfaces
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview labels={['Default']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap your content in it. The card draws its own surface from `--card`, and the gradient shows as a border of `borderSize` pixels with a blurred copy behind it as the glow. The colours default to `--primary` and `--highlight`; pass `neonColors` to change them. The inner surface has `p-6` by default: change it with `contentClassName` (`contentClass` in Svelte).
+
+The size of the card never goes through JavaScript: the border and the glow are pseudo-elements that follow the box. With reduced motion the gradient stays still, centred.
+
+## Kerf's touch
+
+The glow lifts a little when the card is hovered, on the same overshoot spring as the Kerf buttons. The colours stay the theme's.
+
+The border and the glow are two clipped layers, each with one tall gradient that slides with `transform`, so the animation runs on the compositor and nothing is repainted per frame (it used to animate `background-position` on both, one of them blurred). The card gained two empty `<span>` layers; props and defaults are unchanged.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'borderSize',
+      type: 'number',
+      default: '2',
+      description: 'Width of the gradient border, in pixels.',
+    },
+    {
+      name: 'borderRadius',
+      type: 'number | string',
+      default: 'calc(var(--radius) + 4px)',
+      description: 'Corner radius of the card, as pixels or any CSS length.',
+    },
+    {
+      name: 'neonColors',
+      type: '{ firstColor: string; secondColor: string }',
+      default:
+        '{ firstColor: "var(--primary)", secondColor: "var(--highlight)" }',
+      description: 'The two ends of the gradient. Any CSS colour.',
+    },
+    {
+      name: 'glow',
+      type: 'number',
+      default: '28',
+      description: 'Blur radius of the glow, in pixels.',
+    },
+    {
+      name: 'glowOpacity',
+      type: 'number',
+      default: '0.55',
+      description: 'Opacity of the glow, from 0 to 1.',
+    },
+    {
+      name: 'duration',
+      type: 'number',
+      default: '3',
+      description:
+        'Seconds for the gradient to drift from one end to the other.',
+    },
+    {
+      name: 'contentClassName',
+      type: 'string',
+      description:
+        'Classes for the inner surface, where the padding lives. `contentClass` in Svelte.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

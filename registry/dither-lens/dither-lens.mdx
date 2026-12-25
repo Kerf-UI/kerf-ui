@@ -1,0 +1,114 @@
+---
+title: Dither Lens
+description: A picture dithered into the theme's tones, with a round lens that shows the original under the pointer.
+category: surfaces
+tags: [hover, pointer, canvas, media]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import AtkinsonReact from './examples/atkinson.tsx'
+import AtkinsonSvelte from './examples/atkinson.svelte'
+import atkinsonReact from './examples/atkinson.tsx?raw'
+import atkinsonSvelte from './examples/atkinson.svelte?raw'
+import KerfReact from './examples/kerf.tsx'
+import KerfSvelte from './examples/kerf.svelte'
+import kerfReact from './examples/kerf.tsx?raw'
+import kerfSvelte from './examples/kerf.svelte?raw'
+
+<Preview labels={['Bayer', 'Atkinson', 'Kerf palette']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={atkinsonReact} svelteCode={atkinsonSvelte}>
+    <AtkinsonReact slot="react" client:visible />
+    <AtkinsonSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={kerfReact} svelteCode={kerfSvelte}>
+    <KerfReact slot="react" client:visible />
+    <KerfSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Leave `src` out for the built-in valley, or pass the URL of an image served with CORS headers (or from your own origin). Without a `palette` the dither uses the theme's foreground, muted, primary and background colours, sorted by tone, and is drawn again on a light or dark switch. A `palette` takes any CSS colours and treats them as a ramp from dark to light, or `"kerf"` for the preset below.
+
+`bayer` gives a regular crosshatch, `atkinson` a looser, high-contrast grain. Hover the picture (or press and hold on touch) to open the lens on the original. The box is sized by `aspectRatio`, so give it a width.
+
+### What is Kerf's
+
+- **The `kerf` palette**: the theme's ink, its red, two warm greys and the paper, five tones, sorted by tone, so the red lands in the shadows. It follows the light and dark switch.
+- **The lens ring**: a hairline in the theme's red with a thin halo of the page colour, and the lens opens and closes on Kerf's overshoot spring.
+
+### Cost
+
+The picture is dithered when its size, its settings or its colours change, never per frame. A theme switch dithers again from the pixels already read, without sampling the picture. The lens follows the pointer with `translate` alone (its picture moves the other way), so it repaints nothing, and the renders and lens moves of every picture on the page share one frame callback. A picture that is off screen waits to be drawn until it is seen.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'src',
+      type: 'string',
+      description:
+        'Image URL. A built-in painting of a valley at dusk when left out.',
+    },
+    {
+      name: 'alt',
+      type: 'string',
+      description: 'Accessible label of the picture.',
+    },
+    {
+      name: 'palette',
+      type: 'string[] | "kerf"',
+      description:
+        'CSS colours, read as a ramp from dark to light, or `"kerf"` for the theme’s warm neutrals and red. The theme’s foreground, muted, primary and background when left out.',
+    },
+    {
+      name: 'pixelSize',
+      type: 'number',
+      default: '3',
+      description: 'Size of one dither cell, in pixels.',
+    },
+    {
+      name: 'algorithm',
+      type: '"bayer" | "atkinson"',
+      default: '"bayer"',
+      description: 'Ordered dither, or error diffusion.',
+    },
+    {
+      name: 'lens',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Shows the original picture in a round lens under the pointer.',
+    },
+    {
+      name: 'lensRadius',
+      type: 'number',
+      default: '76',
+      description: 'Radius of the lens, in pixels.',
+    },
+    {
+      name: 'aspectRatio',
+      type: 'string',
+      default: '"4 / 3"',
+      description: 'CSS aspect ratio of the box.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

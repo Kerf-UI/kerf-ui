@@ -1,0 +1,71 @@
+---
+title: Line Shadow Text
+description: Text with a shadow made of thin diagonal lines that drift slowly. Pure CSS, in any colour.
+category: text
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import AccentReact from './examples/accent.tsx'
+import AccentSvelte from './examples/accent.svelte'
+import accentReact from './examples/accent.tsx?raw'
+import accentSvelte from './examples/accent.svelte?raw'
+
+<Preview labels={['Default', 'Accent shadow']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={accentReact} svelteCode={accentSvelte}>
+    <AccentReact slot="react" />
+    <AccentSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap the words and set the text colour and size with classes. The shadow is a second, hidden copy of the text drawn a little down and to the right, so it follows the font and the size. By default it uses the theme's muted foreground; pass `shadowColor` for any CSS colour, including `var(--primary)`.
+
+The lines drift with a CSS animation, with no JavaScript at runtime. For visitors who ask for reduced motion, they stay still. Screen readers read the text once: the shadow copy is hidden from them.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'shadowColor',
+      type: 'string',
+      default: "'var(--muted-foreground)'",
+      description: 'Colour of the shadow lines, any CSS colour.',
+    },
+    {
+      name: 'as',
+      type: "'span' | 'div' | 'p' | 'h1' … 'h6'",
+      default: "'span'",
+      description: 'The tag to render.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The shadow lines use the theme's muted foreground by default and take any colour, such as `var(--primary)`, for an accent. The loop is slow and linear, never a distraction.
+
+## Under the hood
+
+The lines are a tiny repeating gradient clipped to the text, drifting by `background-position`, the only property that moves a clipped pattern. The shadow copy is `aria-hidden`, has no filter or blur, and stands still under reduced motion.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

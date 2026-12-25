@@ -1,0 +1,49 @@
+---
+title: Shiny Button
+description: A neutral pill whose label catches a sweep of light, and that springs when pressed. All CSS, so it costs nothing per frame.
+category: actions
+tags: [click, loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+It is a `<button>`: every button attribute and event works. The pill is neutral (a tint of the theme's text colour), so it reads in light and dark. The shine is a gradient clipped to the label, brightening it as it passes; it moves with a plain CSS animation, so no JavaScript runs. Under reduced motion the label stays fully lit and the button does not move.
+
+## Kerf's touch
+
+Same spring and press scale as Deploy Button, on warm neutrals from the theme.
+
+## Under the hood
+
+The sheen across the pill is a layer moved with `transform`, not an animated `background-position`, so it no longer repaints the pill. The label's own shine is clipped to the text, so it stays a background animation, on a small area. Nothing runs in JavaScript.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

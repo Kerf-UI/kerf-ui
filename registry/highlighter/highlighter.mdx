@@ -1,0 +1,108 @@
+---
+title: Highlighter
+description: 'Marks a phrase as if by hand: a marker wash, an underline, a circle, a box. Drawn when the text scrolls into view.'
+category: text
+tags: [scroll]
+dependencies: [tailwind-variants, rough-notation]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import ActionsReact from './examples/actions.tsx'
+import ActionsSvelte from './examples/actions.svelte'
+import actionsReact from './examples/actions.tsx?raw'
+import actionsSvelte from './examples/actions.svelte?raw'
+
+<Preview labels={['In a sentence', 'Every action']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={actionsReact} svelteCode={actionsSvelte}>
+    <ActionsReact slot="react" client:visible />
+    <ActionsSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap the words to mark. The mark is drawn by [rough-notation](https://roughnotation.com) the first time the words scroll into view, and redrawn when the text reflows. It is inline, so a phrase that wraps gets one stroke per line (`multiline`).
+
+Without a `color`, the marker is a soft wash of the theme's `--highlight` and every other action uses `--primary`, so the marks follow a theme switch. Any CSS colour works, theme variables included. Visitors who ask for reduced motion see the mark without the drawing.
+
+## Kerf's touch
+
+The colours are the theme's: a soft wash of `--highlight` for the marker, and `--primary` (Kerf red) for the strokes, so a mark is the one red thing in a paragraph and follows light and dark. Nothing about the drawing itself changed in this pass; it was already on tokens.
+
+## Under the hood
+
+The drawing is rough-notation's: each stroke is an SVG path revealed by a CSS `stroke-dashoffset` animation, so there is no frame loop in the page. What Kerf adds is around it: one `IntersectionObserver` per mark that disconnects after the first draw (a mark scrolled past is never redrawn), no redraw when a prop re-renders with the same values, a redraw after an option change that does not replay the stroke, and the CSS-zoom correction for marks inside a zoomed container. Resizes are debounced by the library (400 ms) and only redraw if a line box actually moved.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'action',
+      type: '"highlight" | "underline" | "box" | "circle" | "strike-through" | "crossed-off" | "bracket"',
+      default: '"highlight"',
+      description: 'The kind of mark.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      description:
+        'Any CSS colour. Follows the action and the theme when left out.',
+    },
+    {
+      name: 'strokeWidth',
+      type: 'number',
+      default: '1.5',
+      description: 'Width of the stroke, in pixels.',
+    },
+    {
+      name: 'animationDuration',
+      type: 'number',
+      default: '600',
+      description: 'Milliseconds one stroke takes to draw.',
+    },
+    {
+      name: 'iterations',
+      type: 'number',
+      default: '2',
+      description: 'How many times the stroke is traced over.',
+    },
+    {
+      name: 'padding',
+      type: 'number',
+      default: '2',
+      description: 'Space between the text and the mark, in pixels.',
+    },
+    {
+      name: 'multiline',
+      type: 'boolean',
+      default: 'true',
+      description: 'Draws one stroke per line when the text wraps.',
+    },
+    {
+      name: 'trigger',
+      type: '"view" | "load"',
+      default: '"view"',
+      description:
+        '`"view"` draws when the text first scrolls into view, `"load"` straight away.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

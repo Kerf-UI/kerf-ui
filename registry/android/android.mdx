@@ -1,0 +1,80 @@
+---
+title: Android
+description: An Android phone frame drawn in SVG and coloured by the theme. Put your own screen inside, or an image or a video.
+category: mockups
+tags: [media, css-only]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Magic UI (https://magicui.design), MIT License, Copyright (c) Magic UI. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import ScreenReact from './examples/screen.tsx'
+import ScreenSvelte from './examples/screen.svelte'
+import screenReact from './examples/screen.tsx?raw'
+import screenSvelte from './examples/screen.svelte?raw'
+import ImageReact from './examples/image.tsx'
+import ImageSvelte from './examples/image.svelte'
+import imageReact from './examples/image.tsx?raw'
+import imageSvelte from './examples/image.svelte?raw'
+import BlankReact from './examples/blank.tsx'
+import BlankSvelte from './examples/blank.svelte'
+import blankReact from './examples/blank.tsx?raw'
+import blankSvelte from './examples/blank.svelte?raw'
+
+<Preview labels={['Your own screen', 'Image', 'Blank']}>
+  <Variant reactCode={screenReact} svelteCode={screenSvelte}>
+    <ScreenReact slot="react" />
+    <ScreenSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={imageReact} svelteCode={imageSvelte}>
+    <ImageReact slot="react" />
+    <ImageSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={blankReact} svelteCode={blankSvelte}>
+    <BlankReact slot="react" />
+    <BlankSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+The phone fills the width you give it and keeps its proportions, so size it with a width class such as `w-[260px]`. The frame follows the theme: a thin edge in `border`, a dark glass bezel derived from `foreground`.
+
+The screen is the children. It is a size container, so inside it you can size things in `cqw` (1cqw is 1% of the screen width) and your layout scales with the phone. Without children, `src` shows an image and `videoSrc` a looping muted video.
+
+## Kerf's touch
+
+The camera lens glows Kerf red, the one point of colour on the device; the glass and rim are mixed from theme tokens, so it reads in light and dark. It stays CSS only: the screen is painted inside its own box (`contain: paint`) and images load lazily.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'What the screen shows. A snippet in Svelte.',
+    },
+    {
+      name: 'src',
+      type: 'string',
+      description:
+        'Image for the screen. Used when there are no children and no `videoSrc`.',
+    },
+    {
+      name: 'videoSrc',
+      type: 'string',
+      description:
+        'Looping, muted video for the screen. Used when there are no children.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>

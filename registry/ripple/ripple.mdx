@@ -1,0 +1,67 @@
+---
+title: Ripple
+description: Concentric circles that pulse outward from the centre. All CSS, so it costs nothing per frame.
+category: effects
+tags: [loop, background, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+
+<Preview>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Place it in a positioned parent: it fills the parent and fades out toward the bottom. Put your content above it with a `z-10` class. The circles use the theme's foreground colour, so they follow a theme switch.
+
+The pulse is a CSS animation, with no JavaScript at runtime. It is switched off for visitors who ask for reduced motion, and the circles stay still.
+
+## Kerf's touch
+
+The innermost circle, where the pulse starts, is drawn in the theme's `primary` red: the one point of attention. The pulse now eases on Kerf's overshoot spring. Performance: only `transform` animates; the large `shadow-xl` on every circle is gone (it enlarged every layer for a barely visible effect), and the root is contained and skipped while off screen (`content-visibility: auto`). The circles are still faded toward the bottom with a mask.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'mainCircleSize',
+      type: 'number',
+      default: '210',
+      description: 'Diameter of the innermost circle, in pixels.',
+    },
+    {
+      name: 'mainCircleOpacity',
+      type: 'number',
+      default: '0.24',
+      description:
+        'Opacity of the innermost circle. Each circle out is 0.03 fainter.',
+    },
+    {
+      name: 'numCircles',
+      type: 'number',
+      default: '8',
+      description:
+        'Number of circles. Each is 70 pixels wider than the one inside it.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

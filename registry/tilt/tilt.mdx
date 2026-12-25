@@ -1,0 +1,106 @@
+---
+title: Tilt
+description: A card that leans in 3D toward the pointer on a spring, with an optional glare that follows it.
+category: surfaces
+tags: [hover, pointer]
+dependencies: [tailwind-variants]
+---
+
+{/* Rewritten from Motion Primitives (https://motion-primitives.com), MIT License, Copyright (c) 2024 ibelick. */}
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import GlareReact from './examples/glare.tsx'
+import GlareSvelte from './examples/glare.svelte'
+import glareReact from './examples/glare.tsx?raw'
+import glareSvelte from './examples/glare.svelte?raw'
+import LayersReact from './examples/layers.tsx'
+import LayersSvelte from './examples/layers.svelte'
+import layersReact from './examples/layers.tsx?raw'
+import layersSvelte from './examples/layers.svelte?raw'
+import GentleReact from './examples/gentle.tsx'
+import GentleSvelte from './examples/gentle.svelte'
+import gentleReact from './examples/gentle.tsx?raw'
+import gentleSvelte from './examples/gentle.svelte?raw'
+
+<Preview labels={['Glare', 'Floating layers', 'Gentle']}>
+  <Variant reactCode={glareReact} svelteCode={glareSvelte}>
+    <GlareReact slot="react" client:visible />
+    <GlareSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={layersReact} svelteCode={layersSvelte}>
+    <LayersReact slot="react" client:visible />
+    <LayersSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={gentleReact} svelteCode={gentleSvelte}>
+    <GentleReact slot="react" client:visible />
+    <GentleSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap a card. Give `Tilt` the rounded corners and a size; the content inside should use `rounded-[inherit]` so the glare and the card share the same corners. The outer box never rotates, so the pointer maths stay steady while the card turns, and they stay right inside a zoomed or scaled container.
+
+Children can float above the card with `translateZ`. The glare is a white highlight, so it shows best on a card with some tone.
+
+Touch screens, keyboard users and anyone who prefers reduced motion get a still card: nothing is added to the tab order and scrolling is never blocked.
+
+## Kerf's touch
+
+The card settles on the same spring Kerf uses elsewhere (stiffness 170, damping 16 by default), so it leans in and returns with a slight overshoot. The glare stays white: it is light, on both themes.
+
+## Under the hood
+
+The box is measured on entry and after a scroll or resize, so pointer moves read no layout (4 events per frame: 4 reads before, 0 after). The glare's three custom properties are written only for a card that renders a glare (4 style writes per frame before, 1 after for a plain card). All cards share one loop, and `will-change` is held only while the card moves, so a still card keeps no extra layer.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'rotation',
+      type: 'number',
+      default: '10',
+      description:
+        'Largest angle, in degrees, reached at the edge of the card.',
+    },
+    {
+      name: 'reverse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Lifts the edge away from the pointer instead of toward it.',
+    },
+    {
+      name: 'perspective',
+      type: 'number',
+      default: '900',
+      description:
+        'Distance of the viewer, in pixels. Smaller is more dramatic.',
+    },
+    {
+      name: 'glare',
+      type: 'boolean',
+      default: 'false',
+      description: 'A soft highlight that follows the pointer across the card.',
+    },
+    {
+      name: 'stiffness',
+      type: 'number',
+      default: '170',
+      description: 'Stiffness of the spring. Higher follows more tightly.',
+    },
+    {
+      name: 'damping',
+      type: 'number',
+      default: '16',
+      description: 'Damping of the spring. Lower bounces more.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description: 'Classes for the outer box. React uses className.',
+    },
+  ]}
+/>

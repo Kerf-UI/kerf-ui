@@ -1,0 +1,77 @@
+---
+title: Animated Gradient Text
+description: Text filled with a gradient that flows past, endlessly. Pure CSS, in the theme's own accents.
+category: text
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import BadgeReact from './examples/badge.tsx'
+import BadgeSvelte from './examples/badge.svelte'
+import badgeReact from './examples/badge.tsx?raw'
+import badgeSvelte from './examples/badge.svelte?raw'
+import FastReact from './examples/fast.tsx'
+import FastSvelte from './examples/fast.svelte'
+import fastReact from './examples/fast.tsx?raw'
+import fastSvelte from './examples/fast.svelte?raw'
+
+<Preview labels={['Badge', 'Fast gradient']}>
+  <Variant reactCode={badgeReact} svelteCode={badgeSvelte}>
+    <BadgeReact slot="react" />
+    <BadgeSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={fastReact} svelteCode={fastSvelte}>
+    <FastReact slot="react" />
+    <FastSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap the words and set the size with classes. The gradient goes from `colorFrom` to `colorTo` and back, so it loops without a seam. The defaults are the theme's `--primary` and `--highlight`, which follow a theme switch; pass any CSS colour to use your own, including `var(--…)` and `color-mix()`.
+
+The badge example also uses the `kerf-gradient` keyframes, which the component adds to the page, to animate its border. The flow is a CSS animation, with no JavaScript at runtime. For visitors who ask for reduced motion, the gradient stays still.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: 'How fast the gradient moves. 2 is twice as fast.',
+    },
+    {
+      name: 'colorFrom',
+      type: 'string',
+      default: "'var(--primary)'",
+      description: 'Colour at the start and end of the gradient.',
+    },
+    {
+      name: 'colorTo',
+      type: 'string',
+      default: "'var(--highlight)'",
+      description: 'Colour in the middle of the gradient.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The gradient runs on the theme's own accents, `--primary` into `--highlight`, so it follows light and dark with no extra work. The look is unchanged from the Deploy, Async and Confirm Pop direction.
+
+## Under the hood
+
+No JavaScript: one `background-position` animation on a single gradient layer, painted only inside the glyphs, and stopped under reduced motion. It is already as light as a text gradient gets, so this pass changed nothing in the code.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).

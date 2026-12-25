@@ -1,0 +1,71 @@
+---
+title: Aurora Text
+description: Text filled with a slowly drifting gradient, like an aurora. Pure CSS, in the theme's own accents.
+category: text
+tags: [loop, css-only]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import CustomReact from './examples/custom-colors.tsx'
+import CustomSvelte from './examples/custom-colors.svelte'
+import customReact from './examples/custom-colors.tsx?raw'
+import customSvelte from './examples/custom-colors.svelte?raw'
+
+<Preview labels={['Default', 'Custom colours']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" />
+    <DefaultSvelte slot="svelte" />
+  </Variant>
+  <Variant reactCode={customReact} svelteCode={customSvelte}>
+    <CustomReact slot="react" />
+    <CustomSvelte slot="svelte" />
+  </Variant>
+</Preview>
+
+## Usage
+
+Wrap the words to colour. The default gradient runs through the theme's `--primary` and `--highlight`, so it follows a theme switch. Pass `colors` to use your own: any CSS colour, including `var(--…)` and `color-mix()`.
+
+The motion is a CSS animation, with no JavaScript at runtime. For visitors who ask for reduced motion, the gradient stays still.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'colors',
+      type: 'string[]',
+      default: "['var(--primary)', 'var(--highlight)', 'var(--primary)']",
+      description: 'Colours of the gradient, from one corner to the other.',
+    },
+    {
+      name: 'speed',
+      type: 'number',
+      default: '1',
+      description: 'Animation speed. 1 is one loop in 8 seconds.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## Kerf's touch
+
+The default colours are the theme's own two accents, so the drift matches Prisme and Aube and follows a theme switch. Motion is one slow `ease-in-out` loop.
+
+## Under the hood
+
+A gradient clipped to text can only move by `background-position`, which repaints the text each frame; there is no transform-only version of it. So the cost is kept to the minimum: one small element, one animation, no filters or blur, still under reduced motion.
+
+Rewritten from [Magic UI](https://magicui.design) (MIT).
