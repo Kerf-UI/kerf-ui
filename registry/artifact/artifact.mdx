@@ -1,0 +1,99 @@
+---
+title: Artifact
+description: A file an agent wrote, with all its versions on a ruler. Slide the red blade along it and the lines that differ open and close in place.
+category: ai
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import DocumentReact from './examples/document.tsx'
+import DocumentSvelte from './examples/document.svelte'
+import PictureReact from './examples/picture.tsx'
+import PictureSvelte from './examples/picture.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import documentReact from './examples/document.tsx?raw'
+import documentSvelte from './examples/document.svelte?raw'
+import pictureReact from './examples/picture.tsx?raw'
+import pictureSvelte from './examples/picture.svelte?raw'
+
+<Preview labels={['Code', 'Document', 'Picture']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={documentReact} svelteCode={documentSvelte}>
+    <DocumentReact slot="react" client:visible />
+    <DocumentSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={pictureReact} svelteCode={pictureSvelte}>
+    <PictureReact slot="react" client:visible />
+    <PictureSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Pass the `versions` with the newest first. The ruler shows them in the order they were made, from left to right, and the arrow keys move along it. Until the reader picks one, the file follows the newest version, so you can add versions while it is on screen.
+
+The button beside the note marks what changed since the version before: new lines get a plus, and the lines that left come back in place, struck through. Copying a selection never takes the signs or the line numbers with it.
+
+A version is text (`content`) or a picture (`imageUrl`). Files that end in `.md`, or with `mimeType="text/markdown"`, are read as documents, line by line: headings, lists, quotes, bold and inline code. It is a reading view, not a full markdown renderer. Without a `downloadUrl`, the download is made from the text.
+
+The file is 22rem high at most, then it scrolls. Set `--kerf-af-height` to change it. Under reduced motion the lines switch at once.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'name',
+      type: 'string',
+      description: 'Required. File name, with its extension.',
+    },
+    {
+      name: 'versions',
+      type: 'ArtifactVersion[]',
+      description:
+        'Required. The newest first: { id, label, content?, imageUrl?, downloadUrl?, description?, by?, time? }.',
+    },
+    {
+      name: 'type',
+      type: 'string',
+      description: 'What it is, such as "TypeScript". Shown beside its length.',
+    },
+    {
+      name: 'mimeType',
+      type: 'string',
+      description:
+        'Used for the download, and to read a file as markdown when its name does not say so.',
+    },
+    {
+      name: 'value',
+      type: 'string',
+      description: 'The id of the version on show, when you keep it yourself.',
+    },
+    {
+      name: 'defaultValue',
+      type: 'string',
+      description:
+        'The version it starts on. Without one it follows the newest.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(id: string) => void',
+      description: 'Called when the reader picks a version.',
+    },
+    {
+      name: 'defaultShowChanges',
+      type: 'boolean',
+      default: 'false',
+      description: 'Starts with the changed lines marked.',
+    },
+  ]}
+/>

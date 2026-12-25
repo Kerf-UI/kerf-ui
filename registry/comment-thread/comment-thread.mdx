@@ -1,0 +1,144 @@
+---
+title: Comment Thread
+description: A comment and its replies hung on one thin line. A red blade cuts the line when a message lands, and saws on the spot while the assistant works out its answer.
+category: ai
+tags: [click]
+dependencies: [tailwind-variants]
+---
+
+import Preview from '@/components/Preview.astro'
+import Variant from '@/components/Variant.astro'
+import PropsTable from '@/components/PropsTable.astro'
+import DefaultReact from './examples/default.tsx'
+import DefaultSvelte from './examples/default.svelte'
+import PeopleReact from './examples/people.tsx'
+import PeopleSvelte from './examples/people.svelte'
+import LostAnswerReact from './examples/lost-answer.tsx'
+import LostAnswerSvelte from './examples/lost-answer.svelte'
+import defaultReact from './examples/default.tsx?raw'
+import defaultSvelte from './examples/default.svelte?raw'
+import peopleReact from './examples/people.tsx?raw'
+import peopleSvelte from './examples/people.svelte?raw'
+import lostAnswerReact from './examples/lost-answer.tsx?raw'
+import lostAnswerSvelte from './examples/lost-answer.svelte?raw'
+
+<Preview labels={['With an assistant', 'People only', 'Lost answer']}>
+  <Variant reactCode={defaultReact} svelteCode={defaultSvelte}>
+    <DefaultReact slot="react" client:visible />
+    <DefaultSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={peopleReact} svelteCode={peopleSvelte}>
+    <PeopleReact slot="react" client:visible />
+    <PeopleSvelte slot="svelte" client:visible />
+  </Variant>
+  <Variant reactCode={lostAnswerReact} svelteCode={lostAnswerSvelte}>
+    <LostAnswerReact slot="react" client:visible />
+    <LostAnswerSvelte slot="svelte" client:visible />
+  </Variant>
+</Preview>
+
+## Usage
+
+Give it `defaultMessages` and it keeps the thread itself, or pass `messages` and `onMessagesChange` to keep it in your own state. Every new reply goes to `onReply`. Return nothing to just post it, or return an answer, or a promise of one, to let the `assistant` speak: it shows as thinking until then, and its answer opens in the row that was waiting. An answer only needs a `text`; `status` and `details` say what was done, folded under one line.
+
+When the promise is rejected the reply stays, the error is reported to the console, and the thread offers to ask again. One answer is awaited at a time.
+
+Enter sends and Shift + Enter starts a new line. The list keeps its end in view while the thread grows, and leaves you where you are if you scrolled up to read. New messages are announced to screen readers. Under reduced motion nothing moves.
+
+An author's `avatar` is the address of a picture, or anything you render: a node in React, a snippet in Svelte. Without one, or when the picture does not load, the initials are shown, and an assistant gets a mark of its own. The list is 24rem high at most; set `--kerf-ct-height` to change it, and `--kerf-ct-avatar` for the size of the avatars.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: 'title',
+      type: 'string',
+      default: '"Comments"',
+      description: 'What the thread is about.',
+    },
+    {
+      name: 'messages',
+      type: 'ThreadMessage[]',
+      description:
+        'Controlled messages. Leave them out for a thread that keeps its own.',
+    },
+    {
+      name: 'defaultMessages',
+      type: 'ThreadMessage[]',
+      default: '[]',
+      description: 'The messages it starts with when uncontrolled.',
+    },
+    {
+      name: 'onMessagesChange',
+      type: '(messages: ThreadMessage[]) => void',
+      description: 'Called with all the messages when one is added.',
+    },
+    {
+      name: 'currentUser',
+      type: 'ThreadAuthor',
+      description: 'Required. Who writes in the field.',
+    },
+    {
+      name: 'assistant',
+      type: 'ThreadAuthor',
+      description:
+        'Who answers. It shows as thinking until the answer is there.',
+    },
+    {
+      name: 'onReply',
+      type: '(text: string) => ThreadAnswer | void | Promise<ThreadAnswer | void>',
+      description:
+        'Called with a new reply. Return an answer or a promise of one, or nothing.',
+    },
+    {
+      name: 'onClose',
+      type: '() => void',
+      description: 'Shows a close button and is called when it is pressed.',
+    },
+    {
+      name: 'class',
+      type: 'string',
+      description:
+        'Merged with the component’s own classes. `className` in React.',
+    },
+  ]}
+/>
+
+## ThreadMessage
+
+<PropsTable
+  props={[
+    {
+      name: 'id',
+      type: 'string',
+      description: 'Unique in the thread.',
+    },
+    {
+      name: 'author',
+      type: 'ThreadAuthor',
+      description: '`name`, and optionally `avatar` and `assistant`.',
+    },
+    {
+      name: 'createdAt',
+      type: 'Date | number',
+      description: 'When it was said.',
+    },
+    {
+      name: 'text',
+      type: 'string',
+      description:
+        'Line breaks are kept. A leading `/command` is set as a tag.',
+    },
+    {
+      name: 'status',
+      type: 'string',
+      description: 'One line about what was done.',
+    },
+    {
+      name: 'details',
+      type: 'string[]',
+      description: 'What the status line unfolds.',
+    },
+  ]}
+/>
