@@ -62,6 +62,8 @@ type Meta = {
   category: string
   /** Part of Kerf Pro: never written to public/r. */
   pro?: boolean
+  /** Shown on the site, not given out for now: never written to public/r either. */
+  held?: boolean
   dependencies?: string[]
   reactDependencies?: string[]
   svelteDependencies?: string[]
@@ -98,6 +100,7 @@ export function buildComponent(root: string, name: string, framework: Framework)
   const dir = join(root, 'registry', name)
   const meta = readMeta(root, name)
   if (meta.pro) throw new Error(`${name}: part of Kerf Pro, not in the public registry`)
+  if (meta.held) throw new Error(`${name}: held back, not in the public registry`)
   if (!existsSync(join(dir, `${name}${entryExtension[framework]}`))) {
     throw new Error(
       `${name}: no ${entryExtension[framework]} file, every component ships for both frameworks`,
@@ -128,8 +131,8 @@ export function buildIndex(root: string): RegistryIndex {
     homepage: SITE,
     themes: themeNames(root),
     components: componentNames(root).flatMap((name) => {
-      const { title, description, category, pro } = readMeta(root, name)
-      return pro ? [] : [{ name, title, description, category }]
+      const { title, description, category, pro, held } = readMeta(root, name)
+      return pro || held ? [] : [{ name, title, description, category }]
     }),
   }
 }
